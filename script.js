@@ -748,7 +748,7 @@ function aktifkanSensorKompas() {
 // =================================================================
 // 7. SISTEM MULTI-PERCAKAPAN & RIWAYAT TERPADU (AL-BANNA & ZAHRA)
 // =================================================================
-const GROQ_API_KEY = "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"; // <-- Tempel API Key gsk_... kamu di sini
+const GROQ_API_KEY = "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"; // <-- Tempel API Key gsk_... kamu di sini
 
 const DAFTAR_MODEL_GROQ = [
     "openai/gpt-oss-120b",
