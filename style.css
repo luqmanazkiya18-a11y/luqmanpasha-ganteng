@@ -2490,3 +2490,198 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+/* =================================================================
+   9. LEVEL CEFR (A1-C2), KAMUS DIGITAL & PELAFALAN AUDIO
+   ================================================================= */
+.streak-pill {
+    color: #fb923c;
+}
+
+.lang-submode-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.submode-btn {
+    background: rgba(2, 28, 21, 0.85);
+    color: #cbd5e1;
+    border: 1.5px solid rgba(212, 175, 55, 0.35);
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.submode-btn.active {
+    background: linear-gradient(135deg, #d4af37, #eab308);
+    color: #021c15;
+    border-color: #fef08a;
+}
+
+.cefr-level-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.cefr-btn {
+    background: rgba(6, 78, 59, 0.45);
+    color: #e2e8f0;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 8px 4px;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.cefr-btn:hover {
+    border-color: #facc15;
+}
+
+.cefr-btn.active {
+    background: #facc15;
+    color: #021c15;
+    border-color: #fef08a;
+    box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35);
+}
+
+.cefr-btn.completed::after {
+    content: " ✓";
+    color: #16a34a;
+    font-weight: 900;
+}
+
+.foreign-script-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.btn-speak-word {
+    background: rgba(212, 175, 55, 0.2);
+    border: 1px solid var(--gold-primary);
+    color: #fde68a;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+    flex-shrink: 0;
+}
+
+.btn-speak-word:hover {
+    background: var(--gold-primary);
+    color: #021c15;
+    transform: scale(1.1);
+}
+
+/* Styling Kamus Digital */
+.dict-toolbar {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.dict-toolbar input,
+.dict-toolbar select {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-gold);
+    background: rgba(2, 28, 21, 0.92);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.dict-stats-info {
+    font-size: 0.8rem;
+    color: #6ee7b7;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.dict-entries-grid {
+    display: grid;
+    gap: 10px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.dict-card {
+    background: rgba(2, 28, 21, 0.88);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.dict-card-left {
+    text-align: left;
+}
+
+.dict-level-tag {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.2);
+    color: #fde68a;
+    border: 1px solid var(--gold-primary);
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+}
+
+.dict-foreign-word {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #fef3c7;
+}
+
+.dict-translit {
+    font-size: 0.82rem;
+    color: #6ee7b7;
+    font-style: italic;
+}
+
+.dict-meaning {
+    font-size: 0.92rem;
+    color: #f8fafc;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.dict-note {
+    font-size: 0.76rem;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+    .cefr-level-bar {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .dict-toolbar {
+        grid-template-columns: 1fr;
+    }
+}
