@@ -105,11 +105,6 @@ function jalankanAnimasiSejarahEntering() {
     }, 1050);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    jalankanAnimasiSejarahEntering();
-    updateJamWIB();
-});
-
 function masukPortofolio() {
     const overlay = document.getElementById('entering-overlay');
     if (overlay) {
@@ -131,7 +126,8 @@ function sembunyikanSemuaHalaman() {
         'mapchart-page',
         'chatbot-page',
         'zahra-chatbot-page',
-        'time-capsule-page'
+        'time-capsule-page',
+        'language-page'
     ];
     pages.forEach(id => {
         const el = document.getElementById(id);
@@ -343,7 +339,7 @@ async function muatArtikelDinamis() {
 
 
 // =================================================================
-// 5. LOGIKA KOMPILASI GAME ISLAMI (PUZZLE LOGO & MAPCHART)
+// 5. LOGIKA KOMPILASI GAME ISLAMI (PUZZLE LOGO & MAPCHART PROVINSI)
 // =================================================================
 let puzzleGridSize = 2;
 let puzzleBoard = [];
@@ -455,10 +451,11 @@ function checkPuzzleWin() {
     }
 }
 
-// --- MAPCHART INTERAKTIF DUNIA ---
+// --- MAPCHART INTERAKTIF TINGKAT PROVINSI (ADMIN-1 DUNIA) ---
 let leafletMap = null;
 let mapMarkers = [];
 let geoJsonLayer = null;
+let coloredProvinces = {};
 
 function bukaMapChart() {
     sembunyikanSemuaHalaman();
@@ -467,49 +464,118 @@ function bukaMapChart() {
 
     setTimeout(() => {
         if (!leafletMap) {
-            leafletMap = L.map('leaflet-map').setView([20, 15], 2);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors'
+            leafletMap = L.map('leaflet-map', {
+                preferCanvas: true,
+                minZoom: 2
+            }).setView([-2.5, 118.0], 5);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                subdomains: 'abcd',
+                maxZoom: 18
             }).addTo(leafletMap);
 
-            fetch('https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json')
-                .then(res => res.json())
+            const regionInput = document.getElementById('selected-region-name');
+            if (regionInput) regionInput.value = 'Mengunduh batas provinsi dunia...';
+
+            const PROVINCE_GEOJSON_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson';
+
+            fetch(PROVINCE_GEOJSON_URL)
+                .then(res => {
+                    if (!res.ok) throw new Error('Gagal memuat data provinsi');
+                    return res.json();
+                })
                 .then(data => {
+                    if (regionInput) regionInput.value = 'Klik provinsi pada peta...';
+
                     geoJsonLayer = L.geoJSON(data, {
-                        style: {
-                            fillColor: '#1e293b',
-                            weight: 1,
-                            opacity: 1,
-                            color: '#475569',
-                            fillOpacity: 0.45
+                        style: (feature) => {
+                            const provId = getProvinceUniqueId(feature);
+                            if (coloredProvinces[provId]) {
+                                return {
+                                    fillColor: coloredProvinces[provId],
+                                    weight: 1,
+                                    opacity: 1,
+                                    color: '#cbd5e1',
+                                    fillOpacity: 0.85
+                                };
+                            }
+                            return {
+                                fillColor: '#1e293b',
+                                weight: 0.7,
+                                opacity: 1,
+                                color: '#475569',
+                                fillOpacity: 0.55
+                            };
                         },
                         onEachFeature: (feature, layer) => {
+                            const provName = feature.properties.name || feature.properties.name_en || 'Provinsi';
+                            const countryName = feature.properties.admin || '';
+                            const fullLabel = countryName ? `${provName} (${countryName})` : provName;
+                            const provId = getProvinceUniqueId(feature);
+
+                            layer.bindTooltip(fullLabel, {
+                                sticky: true,
+                                direction: 'top'
+                            });
+
+                            layer.on('mouseover', () => {
+                                if (!coloredProvinces[provId]) {
+                                    layer.setStyle({
+                                        fillColor: '#334155',
+                                        fillOpacity: 0.75,
+                                        weight: 1.3,
+                                        color: '#facc15'
+                                    });
+                                } else {
+                                    layer.setStyle({
+                                        weight: 1.8,
+                                        color: '#facc15'
+                                    });
+                                }
+                            });
+
+                            layer.on('mouseout', () => {
+                                if (geoJsonLayer) {
+                                    geoJsonLayer.resetStyle(layer);
+                                }
+                            });
+
                             layer.on('click', (e) => {
                                 const mode = document.getElementById('symbol-mode').value;
-                                const namaWilayah = feature.properties.name || 'Wilayah Tidak Diketahui';
-                                document.getElementById('selected-region-name').value = namaWilayah;
+                                if (regionInput) regionInput.value = fullLabel;
 
                                 if (mode === 'fill') {
                                     L.DomEvent.stopPropagation(e);
                                     const warna = document.getElementById('map-color-picker').value;
+                                    coloredProvinces[provId] = warna;
                                     layer.setStyle({
                                         fillColor: warna,
-                                        fillOpacity: 0.8
+                                        fillOpacity: 0.85,
+                                        weight: 1,
+                                        color: '#cbd5e1'
                                     });
+                                } else if (mode === 'eraser') {
+                                    L.DomEvent.stopPropagation(e);
+                                    delete coloredProvinces[provId];
+                                    if (geoJsonLayer) geoJsonLayer.resetStyle(layer);
                                 }
                             });
                         }
                     }).addTo(leafletMap);
                 })
-                .catch(() => console.warn('Gagal memuat layer GeoJSON negara.'));
+                .catch(() => {
+                    if (regionInput) regionInput.value = 'Gagal memuat peta provinsi. Cek koneksi internet.';
+                });
 
             leafletMap.on('click', function(e) {
                 const mode = document.getElementById('symbol-mode').value;
                 if (mode === 'crescent') {
                     const crescentIcon = L.divIcon({
                         className: 'custom-crescent-pin',
-                        html: '<span style="font-size:24px; color:#ffd700; text-shadow:0 0 5px #000;">☪</span>',
-                        iconSize: [30, 30]
+                        html: '<span style="font-size:24px; color:#ffd700; text-shadow:0 0 6px #000;">☪</span>',
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
                     });
                     const marker = L.marker(e.latlng, { icon: crescentIcon }).addTo(leafletMap);
                     mapMarkers.push(marker);
@@ -518,26 +584,50 @@ function bukaMapChart() {
         } else {
             leafletMap.invalidateSize();
         }
-    }, 300);
+    }, 250);
 }
+
+function getProvinceUniqueId(feature) {
+    const p = feature.properties || {};
+    return p.adm1_code || `${p.admin || 'X'}_${p.name || 'Y'}`;
+}
+
+function fokusPetaIndonesia() {
+    if (leafletMap) {
+        leafletMap.setView([-2.5, 118.0], 5);
+    }
+}
+
+function fokusPetaDunia() {
+    if (leafletMap) {
+        leafletMap.setView([20, 15], 2);
+    }
+}
+
 function tutupMapChart() {
     sembunyikanSemuaHalaman();
     document.getElementById('games-page').classList.remove('hidden-page');
 }
+
 function updateRGBText(hexColor) {
     const r = parseInt(hexColor.slice(1, 3), 16);
     const g = parseInt(hexColor.slice(3, 5), 16);
     const b = parseInt(hexColor.slice(5, 7), 16);
     document.getElementById('rgb-display').textContent = `RGB(${r}, ${g}, ${b})`;
 }
+
 function resetWarnaPeta() {
+    coloredProvinces = {};
     mapMarkers.forEach(m => leafletMap.removeLayer(m));
     mapMarkers = [];
     if (geoJsonLayer) {
-        geoJsonLayer.resetStyle();
+        geoJsonLayer.eachLayer(layer => {
+            geoJsonLayer.resetStyle(layer);
+        });
     }
-    document.getElementById('selected-region-name').value = 'Klik area peta...';
-    alert("MapChart berhasil di-reset!");
+    const regionInput = document.getElementById('selected-region-name');
+    if (regionInput) regionInput.value = 'Klik provinsi pada peta...';
+    alert("Seluruh warna provinsi dan pin berhasil di-reset!");
 }
 
 
@@ -658,7 +748,7 @@ function aktifkanSensorKompas() {
 // =================================================================
 // 7. SISTEM MULTI-PERCAKAPAN & RIWAYAT TERPADU (AL-BANNA & ZAHRA)
 // =================================================================
-const GROQ_API_KEY = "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"; // <-- Tempel API Key gsk_... kamu di sini
+const GROQ_API_KEY = "TEMPEL_API_KEY_GROQ_KAMU_DI_SINI"; // <-- Tempel API Key gsk_... kamu di sini
 
 const DAFTAR_MODEL_GROQ = [
     "openai/gpt-oss-120b",
@@ -1247,7 +1337,6 @@ function triggerEasterEggDua() {
     }, 2500);
 }
 
-// Pemicu Keyboard Rahasia: Ketik "1928" di halaman utama
 document.addEventListener('keydown', (e) => {
     const activeTag = document.activeElement?.tagName?.toLowerCase();
     if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
@@ -1415,7 +1504,303 @@ function putarHikmahAcak() {
     }, 200);
 }
 
-// --- Filter Keamanan Syariat & Sanitasi HTML ---
+
+// =================================================================
+// 9. AUTO-TRANSLATE BAHASA TIMUR TENGAH (ARAB, PERSIA, TURKI)
+// =================================================================
+const KAMUS_TERJEMAHAN_WEB = {
+    id: {
+        dir: "ltr",
+        nav_home: "Beranda",
+        nav_about: "Tentang Saya",
+        nav_projects: "Projek & Karya",
+        nav_contact: "Kontak",
+        hero_badge: "☪ Ahlan Wa Sahlan di Ruang Karya Digital",
+        salam: "Assalamualaikum Warahmatullahi Wabarakatuh",
+        tagline: "Berikhtiar menciptakan karya digital yang bermanfaat, kokoh dalam akidah, dan membawa keberkahan bagi peradaban umat.",
+        btn_proj: "Jelajahi Projek →",
+        btn_prof: "Profil & Prinsip",
+        about_title: "Tentang Saya",
+        about_body: "Saya adalah Luqman Azkiya Athaillah, biasa dipanggil Luqman atau dengan nama panggung Luqman Pasha. Saya adalah seorang pelajar di SMPIT As-Syifa Boarding School JalanCagak 1 yang bertekad memadukan kemajuan teknologi IT dengan prinsip-prinsip Islam yang murni.",
+        proj_title: "Projek & Karya Pilihan",
+        contact_title: "Hubungi Saya",
+        card_lang_title: "Al-Lisan: Belajar Bahasa Asing",
+        card_lang_desc: "Belajar kosakata dan kuis interaktif ala Duolingo untuk bahasa Turki, Persia, Ibrani, dan Cina.",
+        card_lang_btn: "Mulai Belajar →"
+    },
+    ar: {
+        dir: "rtl",
+        nav_home: "الرئيسية",
+        nav_about: "من أنا",
+        nav_projects: "المشاريع والأعمال",
+        nav_contact: "تواصل معي",
+        hero_badge: "☪ أهلاً وسهلاً بكم في فضاء الإبداع الرقمي",
+        salam: "السلام عليكم ورحمة الله وبركاته",
+        tagline: "نسعى لابتكار أعمال رقمية نافعة، راسخة في العقيدة، وتعود بالخير والبركة على حضارة الأمة الإسلامية.",
+        btn_proj: "استكشف المشاريع ←",
+        btn_prof: "السيرة والمبادئ",
+        about_title: "من أنا",
+        about_body: "أنا لقمان أزكيا عطاء الله (لقمان باشا)، طالب في مدرسة الشفاء الإسلامية الداخلية (SMPIT As-Syifa)، أسعى للجمع بين التطور التكنولوجي الحديث والمبادئ الإسلامية الأصيلة.",
+        proj_title: "المشاريع والأعمال المختارة",
+        contact_title: "تواصل معي",
+        card_lang_title: "أكاديمية اللسان: تعلم اللغات",
+        card_lang_desc: "تعلم المفردات والاختبارات التفاعلية بأسلوب دولينجو للغات التركية والفارسية والعبرية والصينية.",
+        card_lang_btn: "ابدأ التعلم ←"
+    },
+    fa: {
+        dir: "rtl",
+        nav_home: "صفحه اصلی",
+        nav_about: "درباره من",
+        nav_projects: "پروژه‌ها و آثار",
+        nav_contact: "تماس با من",
+        hero_badge: "☪ به فضای آثار دیجیتال خوش آمدید",
+        salam: "سلام علیکم و رحمة الله و برکاته",
+        tagline: "تلاش برای خلق آثار دیجیتال سودمند، استوار بر عقیده و مایه برکت برای تمدن امت اسلامی.",
+        btn_proj: "مشاهده پروژه‌ها ←",
+        btn_prof: "معرفی و اصول",
+        about_title: "درباره من",
+        about_body: "من لقمان ازکیا عطاءالله (لقمان پاشا) هستم؛ دانش‌آموز مدرسه شبانه‌روزی اسلامی الشفا که برای پیوند دادن فناوری اطلاعات با اصول اصیل اسلامی تلاش می‌کنم.",
+        proj_title: "پروژه‌ها و آثار برگزیده",
+        contact_title: "تماس با من",
+        card_lang_title: "آکادمی اللسان: آموزش زبان",
+        card_lang_desc: "یادگیری واژگان و آزمون‌های تعاملی به سبک دولینگو برای زبان‌های ترکی، فارسی، عبری و چینی.",
+        card_lang_btn: "شروع یادگیری ←"
+    },
+    tr: {
+        dir: "ltr",
+        nav_home: "Ana Sayfa",
+        nav_about: "Hakkımda",
+        nav_projects: "Projeler ve Eserler",
+        nav_contact: "İletişim",
+        hero_badge: "☪ Dijital Eserler Alanına Hoş Geldiniz",
+        salam: "Esselamu Aleykum ve Rahmetullahi ve Berekatuh",
+        tagline: "İslam medeniyetine bereket getiren, akidede sağlam ve faydalı dijital eserler üretmeye gayret ediyoruz.",
+        btn_proj: "Projeleri Keşfet →",
+        btn_prof: "Profil ve İlkeler",
+        about_title: "Hakkımda",
+        about_body: "Ben Luqman Azkiya Athaillah (Luqman Paşa). As-Syifa Yatılı İslam Okulu öğrencisiyim ve modern bilişim teknolojisini saf İslami ilkelerle birleştirmeyi hedefliyorum.",
+        proj_title: "Seçkin Projeler ve Eserler",
+        contact_title: "İletişime Geçin",
+        card_lang_title: "El-Lisan: Yabancı Dil Öğren",
+        card_lang_desc: "Türkçe, Farsça, İbranice ve Çince dilleri için Duolingo tarzında etkileşimli kelime ve testler.",
+        card_lang_btn: "Öğrenmeye Başla →"
+    }
+};
+
+function ubahBahasaWebsite(kodeBahasa) {
+    const data = KAMUS_TERJEMAHAN_WEB[kodeBahasa] || KAMUS_TERJEMAHAN_WEB.id;
+    document.documentElement.setAttribute('lang', kodeBahasa);
+    document.documentElement.setAttribute('dir', data.dir);
+    localStorage.setItem('luqman_site_lang', kodeBahasa);
+
+    const mapSelectorText = [
+        ['#nav-home', data.nav_home],
+        ['#nav-about', data.nav_about],
+        ['#nav-projects', data.nav_projects],
+        ['#nav-contact', data.nav_contact],
+        ['.hero-badge', data.hero_badge],
+        ['.salam', data.salam],
+        ['.tagline', data.tagline],
+        ['.hero-btn-group .btn-primary', data.btn_proj],
+        ['.hero-btn-group .btn-secondary', data.btn_prof],
+        ['#about .section-header h2', data.about_title],
+        ['.about-content p', data.about_body],
+        ['#projects .section-header h2', data.proj_title],
+        ['#contact-section .section-header h2', data.contact_title],
+        ['[data-i18n="card_lang_title"]', data.card_lang_title],
+        ['[data-i18n="card_lang_desc"]', data.card_lang_desc],
+        ['[data-i18n="card_lang_btn"]', data.card_lang_btn]
+    ];
+
+    mapSelectorText.forEach(([selector, teks]) => {
+        const el = document.querySelector(selector);
+        if (el && teks) el.textContent = teks;
+    });
+}
+
+
+// =================================================================
+// 10. APLIKASI BELAJAR BAHASA ALA DUOLINGO (TURKI, PERSIA, IBRANI, CINA)
+// =================================================================
+const BANK_SOAL_BAHASA = {
+    tr: [
+        { script: "Merhaba", translit: "/mer-ha-ba/", hint: "Sapaan umum sehari-hari di Turki", correct: "Halo / Selamat datang", options: ["Halo / Selamat datang", "Terima kasih", "Selamat malam", "Apa kabar?"] },
+        { script: "Teşekkür ederim", translit: "/te-syek-kür e-de-rim/", hint: "Ungkapan rasa syukur/terima kasih", correct: "Terima kasih", options: ["Maafkan saya", "Terima kasih", "Sampai jumpa", "Silakan masuk"] },
+        { script: "Kitap", translit: "/ki-tap/", hint: "Serapan dari bahasa Arab 'Kitab'", correct: "Buku", options: ["Pena", "Sekolah", "Buku", "Meja"] },
+        { script: "Su", translit: "/su/", hint: "Kebutuhan pokok untuk minum", correct: "Air", options: ["Roti", "Api", "Air", "Susu"] },
+        { script: "Barış", translit: "/ba-rysh/", hint: "Nilai utama dalam peradaban", correct: "Perdamaian", options: ["Perjuangan", "Perdamaian", "Ilmu", "Keadilan"] }
+    ],
+    fa: [
+        { script: "سلام (Salām)", translit: "/sa-laam/", hint: "Sapaan pembuka dalam bahasa Persia", correct: "Halo / Salam sejahtera", options: ["Halo / Salam sejahtera", "Selamat tinggal", "Terima kasih", "Di mana?"] },
+        { script: "ممنون (Mamnun)", translit: "/mam-nun/", hint: "Ungkapan terima kasih sopan", correct: "Terima kasih", options: ["Sama-sama", "Terima kasih", "Permisi", "Bagus sekali"] },
+        { script: "کتاب (Ketāb)", translit: "/ke-taab/", hint: "Sumber ilmu pengetahuan tertulis", correct: "Buku", options: ["Buku", "Rumah", "Langit", "Bintang"] },
+        { script: "دانش (Dānesh)", translit: "/daa-nesh/", hint: "Kata dasar dari 'Daneshgah' (Universitas)", correct: "Ilmu pengetahuan", options: ["Kekuatan", "Ilmu pengetahuan", "Keluarga", "Waktu"] },
+        { script: "آب (Āb)", translit: "/aab/", hint: "Sumber kehidupan di bumi", correct: "Air", options: ["Tanah", "Udara", "Air", "Cahaya"] }
+    ],
+    he: [
+        { script: "שָׁלוֹם (Shalom)", translit: "/sya-lom/", hint: "Berakar kata sama dengan 'Salam' dalam Arab", correct: "Damai / Halo", options: ["Damai / Halo", "Terima kasih", "Buku", "Malam"] },
+        { script: "תּוֹדָה (Todah)", translit: "/to-dah/", hint: "Ucapan terima kasih dalam bahasa Ibrani", correct: "Terima kasih", options: ["Maaf", "Terima kasih", "Tolong", "Sampai jumpa"] },
+        { script: "סֵפֶר (Sefer)", translit: "/se-fer/", hint: "Benda berisi lembaran tulisan", correct: "Buku", options: ["Pintu", "Buku", "Kota", "Air"] },
+        { script: "מַיִם (Mayim)", translit: "/ma-yim/", hint: "Berakar semitik sama dengan 'Ma'un' (Arab)", correct: "Air", options: ["Roti", "Garam", "Air", "Api"] },
+        { script: "לֵב (Lev)", translit: "/lev/", hint: "Berakar sama dengan 'Lubb' (hati/akal)", correct: "Hati / Jantung", options: ["Mata", "Tangan", "Hati / Jantung", "Kepala"] }
+    ],
+    zh: [
+        { script: "你好 (Nǐ hǎo)", translit: "/ni hao/", hint: "Sapaan paling dasar dalam bahasa Mandarin", correct: "Halo / Apa kabar", options: ["Halo / Apa kabar", "Terima kasih", "Selamat tidur", "Nama saya"] },
+        { script: "谢谢 (Xièxie)", translit: "/sye-sye/", hint: "Ungkapan terima kasih", correct: "Terima kasih", options: ["Sama-sama", "Terima kasih", "Maaf", "Tidak apa-apa"] },
+        { script: "书 (Shū)", translit: "/syu/", hint: "Benda yang dibaca saat belajar", correct: "Buku", options: ["Pena", "Buku", "Kertas", "Tas"] },
+        { script: "水 (Shuǐ)", translit: "/syuei/", hint: "Minuman alami yang jernih", correct: "Air", options: ["Teh", "Nasi", "Air", "Api"] },
+        { script: "和平 (Hépíng)", translit: "/he-phing/", hint: "Harapan bagi seluruh umat manusia", correct: "Perdamaian", options: ["Perdamaian", "Keberanian", "Kecepatan", "Kemenangan"] }
+    ]
+};
+
+let langActiveCode = 'tr';
+let langQuestionIndex = 0;
+let langHearts = 3;
+let langTotalXP = parseInt(localStorage.getItem('luqman_lang_xp') || '0', 10);
+let langAnsweredCurrent = false;
+
+function bukaLanguageApp() {
+    sembunyikanSemuaHalaman();
+    document.getElementById('language-page').classList.remove('hidden-page');
+    window.scrollTo(0, 0);
+
+    document.getElementById('lang-xp-count').textContent = langTotalXP;
+    const firstBtn = document.querySelector('#target-lang-tabs .target-lang-btn');
+    pilihBahasaBelajar('tr', firstBtn);
+}
+
+function tutupLanguageApp() {
+    bukaTabUtama('projects');
+}
+
+function pilihBahasaBelajar(kode, btnEl) {
+    langActiveCode = kode;
+    document.querySelectorAll('#target-lang-tabs .target-lang-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    mulaiUlangPelajaran();
+}
+
+function mulaiUlangPelajaran() {
+    langQuestionIndex = 0;
+    langHearts = 3;
+    langAnsweredCurrent = false;
+
+    document.getElementById('lesson-stage-card').classList.remove('hidden');
+    document.getElementById('lesson-summary-card').classList.add('hidden');
+    perbaruiHeaderBelajar();
+    renderSoalBahasa();
+}
+
+function perbaruiHeaderBelajar() {
+    document.getElementById('lang-xp-count').textContent = langTotalXP;
+    const heartsStr = langHearts > 0 ? '❤️'.repeat(langHearts) : '💔';
+    document.getElementById('lang-hearts-display').textContent = heartsStr;
+
+    const totalSoal = BANK_SOAL_BAHASA[langActiveCode].length;
+    const persen = Math.round((langQuestionIndex / totalSoal) * 100);
+    document.getElementById('lesson-progress-fill').style.width = persen + '%';
+    document.getElementById('lesson-step-label').textContent = `Soal ${Math.min(langQuestionIndex + 1, totalSoal)} / ${totalSoal}`;
+}
+
+function renderSoalBahasa() {
+    const daftarSoal = BANK_SOAL_BAHASA[langActiveCode];
+    const soal = daftarSoal[langQuestionIndex];
+    if (!soal) return;
+
+    langAnsweredCurrent = false;
+    document.getElementById('lesson-feedback-banner').classList.add('hidden');
+    document.getElementById('foreign-script').textContent = soal.script;
+    document.getElementById('foreign-translit').textContent = soal.translit;
+    document.getElementById('foreign-hint').textContent = `💡 ${soal.hint}`;
+
+    const grid = document.getElementById('quiz-options-grid');
+    grid.innerHTML = '';
+
+    soal.options.forEach(opsi => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = opsi;
+        btn.onclick = () => cekJawabanBahasa(opsi, btn);
+        grid.appendChild(btn);
+    });
+}
+
+function cekJawabanBahasa(pilihanUser, btnTerklik) {
+    if (langAnsweredCurrent) return;
+    langAnsweredCurrent = true;
+
+    const soal = BANK_SOAL_BAHASA[langActiveCode][langQuestionIndex];
+    const benar = pilihanUser === soal.correct;
+    const semuaTombol = document.querySelectorAll('#quiz-options-grid .quiz-opt-btn');
+
+    semuaTombol.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === soal.correct) {
+            b.classList.add('opt-correct');
+        }
+    });
+
+    const banner = document.getElementById('lesson-feedback-banner');
+    const fbTitle = document.getElementById('feedback-title');
+    const fbDetail = document.getElementById('feedback-detail');
+    banner.classList.remove('hidden', 'fb-success', 'fb-error');
+
+    if (benar) {
+        langTotalXP += 10;
+        localStorage.setItem('luqman_lang_xp', String(langTotalXP));
+        banner.classList.add('fb-success');
+        fbTitle.textContent = "Mumtaz! Jawaban Benar 🎉";
+        fbDetail.textContent = "+10 XP ditambahkan ke catatan belajarmu.";
+    } else {
+        btnTerklik.classList.add('opt-wrong');
+        langHearts = Math.max(0, langHearts - 1);
+        banner.classList.add('fb-error');
+        fbTitle.textContent = "Kurang Tepat 😅";
+        fbDetail.textContent = `Jawaban yang benar adalah: "${soal.correct}"`;
+    }
+
+    perbaruiHeaderBelajar();
+}
+
+function soalBerikutnya() {
+    const totalSoal = BANK_SOAL_BAHASA[langActiveCode].length;
+
+    if (langHearts <= 0) {
+        tampilkanRingkasanBelajar(false);
+        return;
+    }
+
+    langQuestionIndex++;
+    if (langQuestionIndex >= totalSoal) {
+        document.getElementById('lesson-progress-fill').style.width = '100%';
+        tampilkanRingkasanBelajar(true);
+    } else {
+        perbaruiHeaderBelajar();
+        renderSoalBahasa();
+    }
+}
+
+function tampilkanRingkasanBelajar(sukses) {
+    document.getElementById('lesson-stage-card').classList.add('hidden');
+    const summary = document.getElementById('lesson-summary-card');
+    summary.classList.remove('hidden');
+
+    document.getElementById('summary-total-xp').textContent = langTotalXP;
+    if (sukses) {
+        document.getElementById('summary-icon').textContent = "🏆";
+        document.getElementById('summary-title').textContent = "Pelajaran Selesai!";
+        document.getElementById('summary-desc').textContent = "Alhamdulillah! Kamu telah menuntaskan seluruh kosakata pada sesi ini.";
+    } else {
+        document.getElementById('summary-icon').textContent = "💔";
+        document.getElementById('summary-title').textContent = "Nyawa Habis!";
+        document.getElementById('summary-desc').textContent = "Jangan menyerah menuntut ilmu. Coba ulangi lagi pelajaran ini!";
+    }
+}
+
+
+// =================================================================
+// 11. FILTER KEAMANAN SYARIAT, SANITASI HTML & INISIALISASI AWAL
+// =================================================================
 function cekPelanggaranSyariat(inputUser) {
     const q = inputUser.toLowerCase();
     const kataTerlarang = [
@@ -1437,3 +1822,15 @@ function escapeHTML(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    jalankanAnimasiSejarahEntering();
+    updateJamWIB();
+
+    const savedLang = localStorage.getItem('luqman_site_lang');
+    const selectEl = document.getElementById('site-lang-select');
+    if (savedLang && KAMUS_TERJEMAHAN_WEB[savedLang]) {
+        if (selectEl) selectEl.value = savedLang;
+        ubahBahasaWebsite(savedLang);
+    }
+});
