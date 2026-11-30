@@ -1103,14 +1103,16 @@
 </div>
 
 <!-- =================================================================
-     TAMPILAN APLIKASI BELAJAR BAHASA ALA DUOLINGO (AL-LISAN ACADEMY)
+     TAMPILAN APLIKASI BELAJAR BAHASA ALA DUOLINGO (CEFR A1-C2 + KAMUS)
      ================================================================= -->
 <div id="language-page" class="hidden-page lang-app-theme">
     <div class="lang-app-container">
+        <!-- Header Status Streak, XP, Nyawa, & Tombol Kembali -->
         <header class="lang-app-header">
             <button class="btn-back" style="margin-bottom:0;" onclick="tutupLanguageApp()">&larr; Kembali ke Projek</button>
             <div class="lang-app-brand">🦉 Al-Lisan <span>Academy</span></div>
             <div class="lang-stats-bar">
+                <span class="stat-pill streak-pill" title="Streak Belajar Harian">🔥 <strong id="lang-streak-count">1</strong></span>
                 <span class="stat-pill xp-pill">⚡ <strong id="lang-xp-count">0</strong> XP</span>
                 <span class="stat-pill heart-pill" id="lang-hearts-display">❤️❤️❤️</span>
             </div>
@@ -1124,46 +1126,93 @@
             <button class="target-lang-btn" onclick="pilihBahasaBelajar('zh', this)">🇨🇳 Cina (中文)</button>
         </div>
 
-        <!-- Progress Bar Pelajaran -->
-        <div class="lesson-progress-wrapper">
-            <div class="lesson-progress-track">
-                <div class="lesson-progress-fill" id="lesson-progress-fill" style="width: 0%;"></div>
-            </div>
-            <span class="lesson-step-label" id="lesson-step-label">Soal 1 / 5</span>
+        <!-- Switcher Mode: Latihan CEFR (A1-C2) vs Kamus Digital -->
+        <div class="lang-submode-bar">
+            <button class="submode-btn active" id="btn-mode-quiz" onclick="gantiModeAlLisan('quiz')">🎯 Latihan Bertingkat (A1 – C2)</button>
+            <button class="submode-btn" id="btn-mode-dict" onclick="gantiModeAlLisan('dict')">📖 Kamus Kosakata Lengkap</button>
         </div>
 
-        <!-- Area Kartu Belajar & Kuis -->
-        <main class="lesson-stage-card" id="lesson-stage-card">
-            <span class="lesson-mode-badge" id="lesson-mode-badge">KOSAKATA & KUIS</span>
-            <h3 class="lesson-prompt" id="lesson-prompt">Apa arti dari kata berikut ini?</h3>
-
-            <!-- Kotak Kata Asing + Transliterasi -->
-            <div class="foreign-word-box" id="foreign-word-box">
-                <div class="foreign-script" id="foreign-script">Merhaba</div>
-                <div class="foreign-translit" id="foreign-translit">/mer-ha-ba/</div>
-                <div class="foreign-hint" id="foreign-hint">💡 Sapaan umum sehari-hari</div>
+        <!-- =========================================================
+             MODE 1: LATIHAN KUIS LEVEL CEFR (A1, A2, B1, B2, C1, C2)
+             ========================================================= -->
+        <div id="al-lisan-quiz-view">
+            <!-- Pemilih Level CEFR A1 - C2 -->
+            <div class="cefr-level-bar" id="cefr-level-bar">
+                <button class="cefr-btn active" data-level="A1" onclick="pilihLevelCEFR('A1', this)">A1 • Pemula</button>
+                <button class="cefr-btn" data-level="A2" onclick="pilihLevelCEFR('A2', this)">A2 • Dasar</button>
+                <button class="cefr-btn" data-level="B1" onclick="pilihLevelCEFR('B1', this)">B1 • Menengah</button>
+                <button class="cefr-btn" data-level="B2" onclick="pilihLevelCEFR('B2', this)">B2 • Menengah Atas</button>
+                <button class="cefr-btn" data-level="C1" onclick="pilihLevelCEFR('C1', this)">C1 • Mahir</button>
+                <button class="cefr-btn" data-level="C2" onclick="pilihLevelCEFR('C2', this)">C2 • Fasih</button>
             </div>
 
-            <!-- Pilihan Jawaban (Grid 2x2) -->
-            <div class="quiz-options-grid" id="quiz-options-grid"></div>
-
-            <!-- Panel Umpan Balik (Benar / Salah) -->
-            <div class="lesson-feedback-banner hidden" id="lesson-feedback-banner">
-                <div class="feedback-text-group">
-                    <strong id="feedback-title">Hebat! Jawaban Benar 🎉</strong>
-                    <p id="feedback-detail">+10 XP ditambahkan ke profil belajarmu.</p>
+            <!-- Progress Bar Pelajaran -->
+            <div class="lesson-progress-wrapper">
+                <div class="lesson-progress-track">
+                    <div class="lesson-progress-fill" id="lesson-progress-fill" style="width: 0%;"></div>
                 </div>
-                <button class="btn-next-question" id="btn-next-question" onclick="soalBerikutnya()">Lanjut &rarr;</button>
+                <span class="lesson-step-label" id="lesson-step-label">Soal 1 / 5</span>
             </div>
-        </main>
 
-        <!-- Layar Selesai / Nyawa Habis -->
-        <div class="lesson-summary-card hidden" id="lesson-summary-card">
-            <div class="summary-icon" id="summary-icon">🏆</div>
-            <h2 id="summary-title">Pelajaran Selesai!</h2>
-            <p id="summary-desc">MasyaAllah! Kamu telah menyelesaikan sesi latihan bahasa ini.</p>
-            <div class="summary-xp-box">Total XP Kamu: <strong id="summary-total-xp">0</strong> XP</div>
-            <button class="btn-primary" onclick="mulaiUlangPelajaran()">🔄 Ulangi / Latihan Lagi</button>
+            <!-- Area Kartu Belajar & Kuis -->
+            <main class="lesson-stage-card" id="lesson-stage-card">
+                <span class="lesson-mode-badge" id="lesson-mode-badge">LEVEL A1 • KOSAKATA & KUIS</span>
+                <h3 class="lesson-prompt" id="lesson-prompt">Apa arti dari kata/ungkapan berikut ini?</h3>
+
+                <!-- Kotak Kata Asing + Tombol Suara + Transliterasi -->
+                <div class="foreign-word-box" id="foreign-word-box">
+                    <div class="foreign-script-row">
+                        <span class="foreign-script" id="foreign-script">Merhaba</span>
+                        <button type="button" class="btn-speak-word" onclick="ucapkanKataAktif()" title="Dengarkan Pelafalan">🔊</button>
+                    </div>
+                    <div class="foreign-translit" id="foreign-translit">/mer-ha-ba/</div>
+                    <div class="foreign-hint" id="foreign-hint">💡 Sapaan umum sehari-hari</div>
+                </div>
+
+                <!-- Pilihan Jawaban (Grid 2x2) -->
+                <div class="quiz-options-grid" id="quiz-options-grid"></div>
+
+                <!-- Panel Umpan Balik (Benar / Salah) -->
+                <div class="lesson-feedback-banner hidden" id="lesson-feedback-banner">
+                    <div class="feedback-text-group">
+                        <strong id="feedback-title">Hebat! Jawaban Benar 🎉</strong>
+                        <p id="feedback-detail">+10 XP ditambahkan ke profil belajarmu.</p>
+                    </div>
+                    <button class="btn-next-question" id="btn-next-question" onclick="soalBerikutnya()">Lanjut &rarr;</button>
+                </div>
+            </main>
+
+            <!-- Layar Selesai / Nyawa Habis -->
+            <div class="lesson-summary-card hidden" id="lesson-summary-card">
+                <div class="summary-icon" id="summary-icon">🏆</div>
+                <h2 id="summary-title">Level Selesai!</h2>
+                <p id="summary-desc">MasyaAllah! Kamu telah menuntaskan level ini.</p>
+                <div class="summary-xp-box">Total XP Kamu: <strong id="summary-total-xp">0</strong> XP</div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button class="btn-secondary" onclick="mulaiUlangPelajaran()">🔄 Ulangi Level Ini</button>
+                    <button class="btn-primary" id="btn-next-level" onclick="lanjutKeLevelBerikutnya()">Naik ke Level Berikutnya &rarr;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             MODE 2: KAMUS KOSAKATA DIGITAL MULTI-BAHASA (A1 - C2)
+             ========================================================= -->
+        <div id="al-lisan-dict-view" class="hidden">
+            <div class="dict-toolbar">
+                <input type="text" id="dict-search-input" placeholder="Cari kata dalam Indonesia, aksara asli, atau transliterasi..." oninput="renderKamusBahasa()">
+                <select id="dict-level-filter" onchange="renderKamusBahasa()">
+                    <option value="ALL">Semua Level (A1–C2)</option>
+                    <option value="A1">Level A1 (Pemula)</option>
+                    <option value="A2">Level A2 (Dasar)</option>
+                    <option value="B1">Level B1 (Menengah)</option>
+                    <option value="B2">Level B2 (Menengah Atas)</option>
+                    <option value="C1">Level C1 (Mahir)</option>
+                    <option value="C2">Level C2 (Fasih)</option>
+                </select>
+            </div>
+            <div class="dict-stats-info" id="dict-stats-info">Menampilkan 30 entri kosakata</div>
+            <div class="dict-entries-grid" id="dict-entries-grid"></div>
         </div>
     </div>
 </div>
