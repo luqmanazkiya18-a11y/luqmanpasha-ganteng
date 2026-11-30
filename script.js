@@ -1620,64 +1620,287 @@ function ubahBahasaWebsite(kodeBahasa) {
 
 
 // =================================================================
-// 10. APLIKASI BELAJAR BAHASA ALA DUOLINGO (TURKI, PERSIA, IBRANI, CINA)
+// 10. APLIKASI BELAJAR BAHASA CEFR (A1–C2), KAMUS & PELAFALAN AUDIO
 // =================================================================
+const URUTAN_LEVEL_CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+const KODE_SUARA_TTS = {
+    tr: 'tr-TR',
+    fa: 'fa-IR',
+    he: 'he-IL',
+    zh: 'zh-CN'
+};
+
 const BANK_SOAL_BAHASA = {
-    tr: [
-        { script: "Merhaba", translit: "/mer-ha-ba/", hint: "Sapaan umum sehari-hari di Turki", correct: "Halo / Selamat datang", options: ["Halo / Selamat datang", "Terima kasih", "Selamat malam", "Apa kabar?"] },
-        { script: "Teşekkür ederim", translit: "/te-syek-kür e-de-rim/", hint: "Ungkapan rasa syukur/terima kasih", correct: "Terima kasih", options: ["Maafkan saya", "Terima kasih", "Sampai jumpa", "Silakan masuk"] },
-        { script: "Kitap", translit: "/ki-tap/", hint: "Serapan dari bahasa Arab 'Kitab'", correct: "Buku", options: ["Pena", "Sekolah", "Buku", "Meja"] },
-        { script: "Su", translit: "/su/", hint: "Kebutuhan pokok untuk minum", correct: "Air", options: ["Roti", "Api", "Air", "Susu"] },
-        { script: "Barış", translit: "/ba-rysh/", hint: "Nilai utama dalam peradaban", correct: "Perdamaian", options: ["Perjuangan", "Perdamaian", "Ilmu", "Keadilan"] }
-    ],
-    fa: [
-        { script: "سلام (Salām)", translit: "/sa-laam/", hint: "Sapaan pembuka dalam bahasa Persia", correct: "Halo / Salam sejahtera", options: ["Halo / Salam sejahtera", "Selamat tinggal", "Terima kasih", "Di mana?"] },
-        { script: "ممنون (Mamnun)", translit: "/mam-nun/", hint: "Ungkapan terima kasih sopan", correct: "Terima kasih", options: ["Sama-sama", "Terima kasih", "Permisi", "Bagus sekali"] },
-        { script: "کتاب (Ketāb)", translit: "/ke-taab/", hint: "Sumber ilmu pengetahuan tertulis", correct: "Buku", options: ["Buku", "Rumah", "Langit", "Bintang"] },
-        { script: "دانش (Dānesh)", translit: "/daa-nesh/", hint: "Kata dasar dari 'Daneshgah' (Universitas)", correct: "Ilmu pengetahuan", options: ["Kekuatan", "Ilmu pengetahuan", "Keluarga", "Waktu"] },
-        { script: "آب (Āb)", translit: "/aab/", hint: "Sumber kehidupan di bumi", correct: "Air", options: ["Tanah", "Udara", "Air", "Cahaya"] }
-    ],
-    he: [
-        { script: "שָׁלוֹם (Shalom)", translit: "/sya-lom/", hint: "Berakar kata sama dengan 'Salam' dalam Arab", correct: "Damai / Halo", options: ["Damai / Halo", "Terima kasih", "Buku", "Malam"] },
-        { script: "תּוֹדָה (Todah)", translit: "/to-dah/", hint: "Ucapan terima kasih dalam bahasa Ibrani", correct: "Terima kasih", options: ["Maaf", "Terima kasih", "Tolong", "Sampai jumpa"] },
-        { script: "סֵפֶר (Sefer)", translit: "/se-fer/", hint: "Benda berisi lembaran tulisan", correct: "Buku", options: ["Pintu", "Buku", "Kota", "Air"] },
-        { script: "מַיִם (Mayim)", translit: "/ma-yim/", hint: "Berakar semitik sama dengan 'Ma'un' (Arab)", correct: "Air", options: ["Roti", "Garam", "Air", "Api"] },
-        { script: "לֵב (Lev)", translit: "/lev/", hint: "Berakar sama dengan 'Lubb' (hati/akal)", correct: "Hati / Jantung", options: ["Mata", "Tangan", "Hati / Jantung", "Kepala"] }
-    ],
-    zh: [
-        { script: "你好 (Nǐ hǎo)", translit: "/ni hao/", hint: "Sapaan paling dasar dalam bahasa Mandarin", correct: "Halo / Apa kabar", options: ["Halo / Apa kabar", "Terima kasih", "Selamat tidur", "Nama saya"] },
-        { script: "谢谢 (Xièxie)", translit: "/sye-sye/", hint: "Ungkapan terima kasih", correct: "Terima kasih", options: ["Sama-sama", "Terima kasih", "Maaf", "Tidak apa-apa"] },
-        { script: "书 (Shū)", translit: "/syu/", hint: "Benda yang dibaca saat belajar", correct: "Buku", options: ["Pena", "Buku", "Kertas", "Tas"] },
-        { script: "水 (Shuǐ)", translit: "/syuei/", hint: "Minuman alami yang jernih", correct: "Air", options: ["Teh", "Nasi", "Air", "Api"] },
-        { script: "和平 (Hépíng)", translit: "/he-phing/", hint: "Harapan bagi seluruh umat manusia", correct: "Perdamaian", options: ["Perdamaian", "Keberanian", "Kecepatan", "Kemenangan"] }
-    ]
+    tr: {
+        A1: [
+            { script: "Merhaba", translit: "/mer-ha-ba/", hint: "Sapaan umum sehari-hari di Turki", correct: "Halo / Selamat datang", options: ["Halo / Selamat datang", "Terima kasih", "Selamat malam", "Apa kabar?"] },
+            { script: "Teşekkür ederim", translit: "/te-syek-kür e-de-rim/", hint: "Ungkapan rasa syukur/terima kasih", correct: "Terima kasih", options: ["Maafkan saya", "Terima kasih", "Sampai jumpa", "Silakan masuk"] },
+            { script: "Kitap", translit: "/ki-tap/", hint: "Serapan dari bahasa Arab 'Kitab'", correct: "Buku", options: ["Pena", "Sekolah", "Buku", "Meja"] },
+            { script: "Su", translit: "/su/", hint: "Kebutuhan pokok untuk minum", correct: "Air", options: ["Roti", "Api", "Air", "Susu"] },
+            { script: "Evet / Hayır", translit: "/e-vet / ha-yır/", hint: "Kata persetujuan dan penolakan dasar", correct: "Ya / Tidak", options: ["Ya / Tidak", "Besar / Kecil", "Pagi / Malam", "Kiri / Kanan"] }
+        ],
+        A2: [
+            { script: "Nasılsınız?", translit: "/na-sıl-sı-nız/", hint: "Menanyakan kabar secara sopan/jamak", correct: "Apa kabar Anda?", options: ["Siapa nama Anda?", "Apa kabar Anda?", "Di mana rumah Anda?", "Berapa harganya?"] },
+            { script: "Bugün hava çok güzel", translit: "/bu-gün ha-va çok gü-zel/", hint: "Percakapan ringan tentang cuaca", correct: "Hari ini cuacanya sangat bagus", options: ["Hari ini hujan deras", "Hari ini cuacanya sangat bagus", "Besok saya pergi ke pasar", "Makanan ini sangat pedas"] },
+            { script: "İstasyon nerede?", translit: "/is-tas-yon ne-re-de/", hint: "Bertanya arah saat bepergian", correct: "Di mana stasiun?", options: ["Kapan kereta berangkat?", "Di mana stasiun?", "Berapa harga tiketnya?", "Apakah ini jalan yang benar?"] },
+            { script: "Yemek lezzetli", translit: "/ye-mek lez-zet-li/", hint: "Pujian saat makan bersama", correct: "Makanannya lezat", options: ["Minumannya dingin", "Makanannya lezat", "Restorannya penuh", "Saya sudah kenyang"] },
+            { script: "Yardım edebilir misiniz?", translit: "/yar-dım e-de-bi-lir mi-si-niz/", hint: "Meminta bantuan dengan sopan", correct: "Bisakah Anda membantu saya?", options: ["Bisakah Anda membantu saya?", "Apakah Anda mengerti?", "Bolehkah saya duduk di sini?", "Jam berapa sekarang?"] }
+        ],
+        B1: [
+            { script: "Eğitim toplumun temelidir", translit: "/e-ği-tim top-lu-mun te-me-li-dir/", hint: "Kosakata sosial & pendidikan", correct: "Pendidikan adalah fondasi masyarakat", options: ["Ekonomi menentukan masa depan", "Pendidikan adalah fondasi masyarakat", "Kesehatan lebih berharga dari harta", "Teknologi berkembang sangat cepat"] },
+            { script: "Tecrübe en iyi öğretmendir", translit: "/tec-rü-be en i-yi öğ-ret-men-dir/", hint: "Ungkapan tentang pembelajaran hidup", correct: "Pengalaman adalah guru terbaik", options: ["Kesabaran membawa kemenangan", "Pengalaman adalah guru terbaik", "Ilmu tanpa amal bagai pohon tak berbuah", "Waktu berjalan tanpa henti"] },
+            { script: "Karar vermeden önce düşünmeliyiz", translit: "/ka-rar ver-me-den ön-ce dü-şün-me-li-yiz/", hint: "Kalimat saran & kehati-hatian", correct: "Kita harus berpikir sebelum mengambil keputusan", options: ["Kita harus segera berangkat pagi ini", "Kita harus berpikir sebelum mengambil keputusan", "Mereka sudah menyepakati perjanjian itu", "Jangan ragu untuk menyampaikan pendapat"] },
+            { script: "Kültürel miras", translit: "/kül-tü-rel mi-ras/", hint: "Istilah sejarah dan peradaban", correct: "Warisan budaya", options: ["Perdagangan internasional", "Warisan budaya", "Pembangunan kota", "Kebijakan luar negeri"] },
+            { script: "Sorumluluk almak", translit: "/so-rum-lu-luk al-mak/", hint: "Frasa kerja tentang karakter", correct: "Mengambil tanggung jawab", options: ["Menghindari masalah", "Mengambil tanggung jawab", "Memberikan penjelasan", "Mencari kesempatan"] }
+        ],
+        B2: [
+            { script: "Sürdürülebilir kalkınma", translit: "/sür-dü-rü-le-bi-lir kal-kın-ma/", hint: "Istilah ekonomi & lingkungan modern", correct: "Pembangunan berkelanjutan", options: ["Pertumbuhan penduduk", "Pembangunan berkelanjutan", "Krisis keuangan global", "Reformasi birokrasi"] },
+            { script: "Eleştirel düşünme becerisi", translit: "/e-leş-ti-rel dü-şün-me be-ce-ri-si/", hint: "Kompetensi akademik tingkat lanjut", correct: "Keterampilan berpikir kritis", options: ["Kemampuan berbicara di depan umum", "Keterampilan berpikir kritis", "Metode penelitian lapangan", "Kecerdasan emosional"] },
+            { script: "Bu konuyu derinlemesine inceledik", translit: "/bu ko-nu-yu de-rin-le-me-si-ne in-ce-le-dik/", hint: "Konteks diskusi analisis", correct: "Kami telah mengkaji topik ini secara mendalam", options: ["Kami menunda pembahasan topik ini", "Kami telah mengkaji topik ini secara mendalam", "Topik ini belum pernah dibahas sebelumnya", "Semua peserta menyetujui usulan tersebut"] },
+            { script: "Önyargılardan kurtulmak", translit: "/ön-yar-gı-lar-dan kur-tul-mak/", hint: "Psikologi sosial & etika", correct: "Membebaskan diri dari prasangka", options: ["Mempertahankan tradisi lama", "Membebaskan diri dari prasangka", "Menghadapi tantangan zaman", "Meningkatkan kerja sama tim"] },
+            { script: "Uzlaşmaya varmak", translit: "/uz-laş-ma-ya var-mak/", hint: "Bahasa diplomasi & negosiasi", correct: "Mencapai kesepakatan / kompromi", options: ["Memutuskan hubungan diplomatik", "Mencapai kesepakatan / kompromi", "Mengajukan keberatan resmi", "Membatalkan perjanjian sepihak"] }
+        ],
+        C1: [
+            { script: "Medeniyetler arası diyalog", translit: "/me-de-ni-yet-ler a-ra-sı di-ya-log/", hint: "Wacana pemikiran & hubungan antarbangsa", correct: "Dialog antarperadaban", options: ["Sejarah diplomasi modern", "Dialog antarperadaban", "Kedaulatan hukum nasional", "Transformasi struktur sosial"] },
+            { script: "Hakikati idrak etmek", translit: "/ha-ki-ka-ti id-rak et-mek/", hint: "Diksi sastra & filsafat Turki tinggi", correct: "Memahami/menyadari kebenaran hakiki", options: ["Menyembunyikan fakta sejarah", "Memahami/menyadari kebenaran hakiki", "Memperdebatkan istilah teknis", "Merumuskan teori baru"] },
+            { script: "Mütefekkir", translit: "/mü-te-fek-kir/", hint: "Serapan Arab-Turki untuk cendekiawan", correct: "Pemikir / Intelektual mendalam", options: ["Pemikir / Intelektual mendalam", "Penerjemah naskah kuno", "Pengamat ekonomi pasar", "Penasihat hukum negara"] },
+            { script: "İstişare mekanizması", translit: "/is-ti-şa-re me-ka-niz-ma-sı/", hint: "Tata kelola musyawarah kelembagaan", correct: "Mekanisme musyawarah / konsultasi", options: ["Sistem pengawasan anggaran", "Mekanisme musyawarah / konsultasi", "Prosedur pemilihan umum", "Kebijakan pertahanan wilayah"] },
+            { script: "Basiret sahibi olmak", translit: "/ba-si-ret sa-hi-bi ol-mak/", hint: "Ungkapan hikmah & kepemimpinan", correct: "Memiliki pandangan batin yang tajam / bijaksana", options: ["Memiliki kekayaan yang melimpah", "Memiliki pandangan batin yang tajam / bijaksana", "Menguasai berbagai bahasa asing", "Memegang jabatan tinggi"] }
+        ],
+        C2: [
+            { script: "Damlaya damlaya göl olur", translit: "/dam-la-ya dam-la-ya göl o-lur/", hint: "Peribahasa klasik Turki (Atasözü)", correct: "Sedikit demi sedikit lama-lama menjadi bukit (danau)", options: ["Air tenang menghanyutkan", "Sedikit demi sedikit lama-lama menjadi bukit (danau)", "Sekali merengkuh dayung dua tiga pulau terlampaui", "Bagai air di atas daun talas"] },
+            { script: "Gönül ferman dinlemez", translit: "/gö-nül fer-man din-le-mez/", hint: "Idiom sastra Utsmani-Turki", correct: "Hati nurani tidak tunduk pada titah paksaan", options: ["Keputusan raja tidak dapat diganggu gugat", "Hati nurani tidak tunduk pada titah paksaan", "Akal sehat selalu mengalahkan emosi", "Kesetiaan diuji saat masa sulit"] },
+            { script: "İlm-i siyaset", translit: "/il-mi si-ya-set/", hint: "Istilah klasik kenegaraan Utsmani", correct: "Seni dan ilmu tata kelola pemerintahan", options: ["Hukum perdata internasional", "Seni dan ilmu tata kelola pemerintahan", "Filsafat estetika dan sastra", "Sejarah perdagangan jalur sutra"] },
+            { script: "Feraset ve basiret", translit: "/fe-ra-set ve ba-si-ret/", hint: "Padanan kata sastra tingkat tertinggi", correct: "Ketajaman firasat dan kedalaman pandangan", options: ["Keberanian dan kekuatan fisik", "Ketajaman firasat dan kedalaman pandangan", "Keadilan dan kemakmuran rakyat", "Kefasihan lidah dan keindahan syair"] },
+            { script: "Ayinesi iştir kişinin lafa bakılmaz", translit: "/a-yi-ne-si iş-tir ki-şi-nin la-fa ba-kıl-maz/", hint: "Bait syair klasik Ziya Paşa", correct: "Cermin seseorang adalah perbuatannya, bukan sekadar ucapannya", options: ["Cermin seseorang adalah perbuatannya, bukan sekadar ucapannya", "Lidah lebih tajam daripada pedang", "Ilmu yang tidak diamalkan akan hilang", "Setiap zaman memiliki pemimpinnya sendiri"] }
+        ]
+    },
+    fa: {
+        A1: [
+            { script: "سلام (Salām)", translit: "/sa-laam/", hint: "Sapaan pembuka dalam bahasa Persia", correct: "Halo / Salam sejahtera", options: ["Halo / Salam sejahtera", "Selamat tinggal", "Terima kasih", "Di mana?"] },
+            { script: "ممنون (Mamnun)", translit: "/mam-nun/", hint: "Ungkapan terima kasih sopan", correct: "Terima kasih", options: ["Sama-sama", "Terima kasih", "Permisi", "Bagus sekali"] },
+            { script: "کتاب (Ketāb)", translit: "/ke-taab/", hint: "Sumber ilmu pengetahuan tertulis", correct: "Buku", options: ["Buku", "Rumah", "Langit", "Bintang"] },
+            { script: "آب (Āb)", translit: "/aab/", hint: "Sumber kehidupan di bumi", correct: "Air", options: ["Tanah", "Udara", "Air", "Cahaya"] },
+            { script: "بله / نه (Bale / Na)", translit: "/ba-le / na/", hint: "Jawaban dasar ya dan tidak", correct: "Ya / Tidak", options: ["Ya / Tidak", "Pagi / Sore", "Besar / Kecil", "Cepat / Lambat"] }
+        ],
+        A2: [
+            { script: "حال شما چطور است؟", translit: "/haal-e syo-maa che-tor ast/", hint: "Menanyakan kabar secara formal", correct: "Apa kabar Anda?", options: ["Apa kabar Anda?", "Dari mana asal Anda?", "Berapa umur Anda?", "Siapa nama Anda?"] },
+            { script: "امروز هوا خیلی خوب است", translit: "/em-ruz ha-vaa khei-li khub ast/", hint: "Kalimat deskripsi cuaca harian", correct: "Hari ini cuacanya sangat baik", options: ["Hari ini sangat dingin", "Hari ini cuacanya sangat baik", "Besok hari libur", "Jalanan sangat ramai"] },
+            { script: "من دانش‌آموز هستم", translit: "/man daa-nesy aa-muz has-tam/", hint: "Memperkenalkan status pelajar", correct: "Saya adalah seorang pelajar", options: ["Saya adalah seorang guru", "Saya adalah seorang pelajar", "Saya tinggal di Tehran", "Saya suka membaca"] },
+            { script: "این غذا بسیار خوشمزه است", translit: "/in gha-zaa bes-yaar khosy-ma-ze ast/", hint: "Ungkapan saat menikmati hidangan", correct: "Makanan ini sangat lezat", options: ["Minuman ini manis", "Makanan ini sangat lezat", "Harga makanan ini murah", "Meja ini bersih"] },
+            { script: "لطفاً راهنمایی کنید", translit: "/lot-fan raah-na-maa-i ko-nid/", hint: "Meminta petunjuk dengan sopan", correct: "Tolong berikan petunjuk / bantu saya", options: ["Tolong berikan petunjuk / bantu saya", "Silakan duduk di sini", "Terima kasih atas waktunya", "Sampai bertemu besok"] }
+        ],
+        B1: [
+            { script: "دانش چراغ راه زندگی است", translit: "/daa-nesy che-raagh-e raah-e zen-de-gi ast/", hint: "Ungkapan tentang keutamaan ilmu", correct: "Ilmu adalah pelita jalan kehidupan", options: ["Harta adalah sumber kebahagiaan", "Ilmu adalah pelita jalan kehidupan", "Waktu lebih berharga dari emas", "Persahabatan butuh kejujuran"] },
+            { script: "همکاری و همبستگی", translit: "/ham-kaa-ri va ham-bas-te-gi/", hint: "Kosakata sosial kemasyarakatan", correct: "Kerja sama dan solidaritas", options: ["Persaingan dan kemajuan", "Kerja sama dan solidaritas", "Kebebasan dan keadilan", "Sejarah dan geografi"] },
+            { script: "باید به نظرات دیگران احترام بگذاریم", translit: "/baa-yad be na-za-raat-e di-ga-raan eh-te-raam be-go-zaa-rim/", hint: "Etika berdiskusi", correct: "Kita harus menghormati pendapat orang lain", options: ["Kita harus menyampaikan laporan ini", "Kita harus menghormati pendapat orang lain", "Mereka telah menyelesaikan tugasnya", "Setiap orang memiliki tujuan berbeda"] },
+            { script: "میراث تمدن اسلامی", translit: "/mi-raas-e ta-mad-don-e es-laa-mi/", hint: "Frasa sejarah peradaban", correct: "Warisan peradaban Islam", options: ["Sastra klasik Persia", "Warisan peradaban Islam", "Arsitektur modern", "Perdagangan jalur sutra"] },
+            { script: "مسئولیت‌پذیری", translit: "/mas-u-li-yat pa-zi-ri/", hint: "Sifat kepemimpinan", correct: "Sikap bertanggung jawab", options: ["Kemampuan beradaptasi", "Sikap bertanggung jawab", "Ketelitian bekerja", "Keberanian berbicara"] }
+        ],
+        B2: [
+            { script: "توسعه پایدار", translit: "/tow-se-e paa-ye-daar/", hint: "Istilah pembangunan & lingkungan", correct: "Pembangunan berkelanjutan", options: ["Pertumbuhan ekonomi", "Pembangunan berkelanjutan", "Kesejahteraan sosial", "Perencanaan kota"] },
+            { script: "تفکر انتقادی", translit: "/ta-fak-kor-e en-te-ghaa-di/", hint: "Istilah akademik & filsafat", correct: "Pemikiran kritis", options: ["Pemikiran kritis", "Penelitian ilmiah", "Analisis statistik", "Pendidikan karakter"] },
+            { script: "گفت‌وگوی میان‌فرهنگی", translit: "/gof-to-gu-ye mi-yaan far-han-gi/", hint: "Hubungan antarbudaya", correct: "Dialog antarbudaya", options: ["Pertukaran pelajar", "Dialog antarbudaya", "Kerja sama ekonomi", "Pelestarian bahasa"] },
+            { script: "پژوهش‌های بنیادین", translit: "/pa-zhu-hesy-haa-ye bon-yaa-din/", hint: "Dunia riset & universitas", correct: "Penelitian-penelitian fundamental", options: ["Kebijakan luar negeri", "Penelitian-penelitian fundamental", "Teknologi terapan", "Sejarah kontemporer"] },
+            { script: "عدالت اجتماعی", translit: "/e-daa-lat-e ej-te-maa-i/", hint: "Konsep utama dalam pemikiran Islam & Persia", correct: "Keadilan sosial", options: ["Keadilan sosial", "Kedaulatan hukum", "Persatuan nasional", "Kebebasan berpendapat"] }
+        ],
+        C1: [
+            { script: "حکمت و فلسفه اشراق", translit: "/hek-mat va fal-sa-fe-ye esy-raagh/", hint: "Tradisi filsafat Suhrawardi di Persia", correct: "Hikmah dan filsafat iluminasi (pencerahan)", options: ["Ilmu falak dan astronomi kuno", "Hikmah dan filsafat iluminasi (pencerahan)", "Sastra epik dan kepahlawanan", "Hukum tata negara klasik"] },
+            { script: "بصیرت و دوراندیشی", translit: "/ba-si-rat va dur-an-di-syi/", hint: "Diksi kepemimpinan tingkat tinggi", correct: "Mata batin yang tajam dan pandangan jauh ke depan", options: ["Keberanian dalam menghadapi krisis", "Mata batin yang tajam dan pandangan jauh ke depan", "Kefasihan dalam berpidato", "Ketekunan dalam menuntut ilmu"] },
+            { script: "تحول بنیادین", translit: "/ta-hav-vol-e bon-yaa-din/", hint: "Istilah pembaruan sistemik", correct: "Transformasi fundamental / mendasar", options: ["Stabilitas jangka panjang", "Transformasi fundamental / mendasar", "Kesepakatan multilateral", "Perkembangan bertahap"] },
+            { script: "انسان‌شناسی", translit: "/en-saan sye-naa-si/", hint: "Cabang ilmu humaniora", correct: "Antropologi (ilmu tentang manusia)", options: ["Sosiologi perkotaan", "Antropologi (ilmu tentang manusia)", "Psikologi perkembangan", "Arkeologi Timur Tengah"] },
+            { script: "وحدت امت اسلامی", translit: "/vah-dat-e om-mat-e es-laa-mi/", hint: "Konsep persatuan umat", correct: "Persatuan umat Islam", options: ["Kebangkitan sastra Persia", "Persatuan umat Islam", "Sejarah kekhalifahan", "Peradaban Andalusia"] }
+        ],
+        C2: [
+            { script: "بنی‌آدم اعضای یکدیگرند", translit: "/ba-ni aa-dam a'-zaa-ye yek-di-ga-rand/", hint: "Syair abadi Sa'di Shirazi (Gulistan)", correct: "Anak cucu Adam adalah bagian tubuh satu sama lain", options: ["Ilmu tanpa amal bagaikan lebah tanpa madu", "Anak cucu Adam adalah bagian tubuh satu sama lain", "Kesabaran adalah kunci segala pintu", "Dunia ini hanyalah persinggahan sementara"] },
+            { script: "توانا بود هر که دانا بود", translit: "/ta-vaa-naa bo-vad har ke daa-naa bo-vad/", hint: "Bait klasik Ferdowsi (Shahnameh)", correct: "Berdayalah siapa saja yang berilmu pengetahuan", options: ["Berdayalah siapa saja yang berilmu pengetahuan", "Keadilan adalah mahkota seorang raja", "Kejujuran menyelamatkan manusia", "Waktu tidak akan pernah kembali"] },
+            { script: "ادب از که آموختی؟ از بی‌ادبان", translit: "/a-dab az ke aa-mukh-ti? az bi-a-da-baan/", hint: "Aforisma hikmah Luqman al-Hakim dalam sastra Persia", correct: "Dari siapa engkau belajar adab? Dari orang-orang yang tidak beradab", options: ["Dari siapa engkau belajar adab? Dari orang-orang yang tidak beradab", "Diam adalah emas bagi orang bijak", "Hargailah gurumu melebihi hartamu", "Ilmu itu cahaya di dalam hati"] },
+            { script: "عاقبت جوینده یابنده بود", translit: "/aa-ghe-bat ju-yan-de yaa-ban-de bo-vad/", hint: "Pepatah klasik Persia", correct: "Pada akhirnya, orang yang bersungguh-sungguh mencari pasti akan menemukan", options: ["Pada akhirnya, orang yang bersungguh-sungguh mencari pasti akan menemukan", "Air yang tenang memiliki dasar yang dalam", "Setiap kesulitan pasti disertai kemudahan", "Kebaikan akan selalu dikenang"] },
+            { script: "سخن کز دل برآید لاجرم بر دل نشیند", translit: "/so-khan kaz del bar-aa-yad laa-ja-ram bar del ne-syi-nad/", hint: "Ungkapan retorika sastra Persia tinggi", correct: "Kata-kata yang keluar dari hati pasti akan menyentuh hati", options: ["Kata-kata yang keluar dari hati pasti akan menyentuh hati", "Perkataan yang bijak lebih tajam dari pedang", "Keindahan syair terletak pada maknanya", "Orang berilmu dikenal dari ketenangannya"] }
+        ]
+    },
+    he: {
+        A1: [
+            { script: "שָׁלוֹם (Shalom)", translit: "/sya-lom/", hint: "Berakar kata sama dengan 'Salam' dalam Arab", correct: "Damai / Halo", options: ["Damai / Halo", "Terima kasih", "Buku", "Malam"] },
+            { script: "תּוֹדָה (Todah)", translit: "/to-dah/", hint: "Ucapan terima kasih dalam bahasa Ibrani", correct: "Terima kasih", options: ["Maaf", "Terima kasih", "Tolong", "Sampai jumpa"] },
+            { script: "סֵפֶר (Sefer)", translit: "/se-fer/", hint: "Benda berisi lembaran tulisan", correct: "Buku", options: ["Pintu", "Buku", "Kota", "Air"] },
+            { script: "מַיִם (Mayim)", translit: "/ma-yim/", hint: "Berakar semitik sama dengan 'Ma'un' (Arab)", correct: "Air", options: ["Roti", "Garam", "Air", "Api"] },
+            { script: "כֵּן / לֹא (Ken / Lo)", translit: "/ken / lo/", hint: "Kata ya dan tidak dasar", correct: "Ya / Tidak", options: ["Ya / Tidak", "Hari / Malam", "Besar / Kecil", "Atas / Bawah"] }
+        ],
+        A2: [
+            { script: "מַה שְׁלוֹמְךָ? (Mah shlomcha?)", translit: "/mah sy-lom-kha/", hint: "Menanyakan kabar kepada laki-laki", correct: "Apa kabarmu?", options: ["Apa kabarmu?", "Siapa namamu?", "Di mana kamu tinggal?", "Berapa harganya?"] },
+            { script: "בְּבַקָּשָׁה (Bevakasha)", translit: "/be-va-ka-sya/", hint: "Kata sopan untuk 'silakan' atau 'tolong'", correct: "Silakan / Tolong", options: ["Permisi", "Silakan / Tolong", "Selamat pagi", "Sampai nanti"] },
+            { script: "אֲנִי לומֵד שָׂפָה חֲדָשָׁה", translit: "/a-ni lo-med sa-fa kha-da-sya/", hint: "Kalimat aktivitas belajar", correct: "Saya sedang belajar bahasa baru", options: ["Saya sedang membaca buku sejarah", "Saya sedang belajar bahasa baru", "Saya pergi ke perpustakaan", "Saya menulis surat"] },
+            { script: "הַיּוֹם יוֹם יָפֶה", translit: "/ha-yom yom ya-fe/", hint: "Ungkapan tentang hari yang cerah", correct: "Hari ini adalah hari yang indah", options: ["Hari ini hujan turun", "Hari ini adalah hari yang indah", "Besok hari Sabtu", "Malam ini sangat dingin"] },
+            { script: "אֵיפֹה הַסִּפְרִיָּה?", translit: "/ei-fo ha-sif-ri-ya/", hint: "Menanyakan lokasi tempat belajar", correct: "Di mana perpustakaan?", options: ["Di mana stasiun?", "Di mana perpustakaan?", "Kapan sekolah buka?", "Siapa guru kita?"] }
+        ],
+        B1: [
+            { script: "חָכְמָה וּבִינָה (Chochmah u-Binah)", translit: "/khokh-ma u-vi-na/", hint: "Dua istilah klasik tentang kecerdasan", correct: "Kebijaksanaan dan pemahaman", options: ["Kekuatan dan keberanian", "Kebijaksanaan dan pemahaman", "Keadilan dan kedamaian", "Sejarah dan budaya"] },
+            { script: "לִלְמוֹד מִן הֶעָבָר", translit: "/lil-mod min he-a-var/", hint: "Frasa refleksi sejarah", correct: "Belajar dari masa lalu", options: ["Melihat ke masa depan", "Belajar dari masa lalu", "Menjaga lingkungan", "Membangun masyarakat"] },
+            { script: "שִׁתּוּף פְּעֻלָּה (Shituf pe'ulah)", translit: "/syi-tuf pe-u-la/", hint: "Kosakata organisasi & sosial", correct: "Kerja sama / Kolaborasi", options: ["Perdebatan sengit", "Kerja sama / Kolaborasi", "Keputusan sepihak", "Peraturan baru"] },
+            { script: "הַשְׂכָּלָה גְּבוֹהָה", translit: "/has-ka-la ge-vo-ha/", hint: "Istilah dunia akademik", correct: "Pendidikan tinggi", options: ["Pendidikan dasar", "Pendidikan tinggi", "Ilmu pengetahuan alam", "Sastra klasik"] },
+            { script: "אַחְרָיוּת חֶבְרָתִית", translit: "/akh-ra-yut khev-ra-tit/", hint: "Etika bermasyarakat", correct: "Tanggung jawab sosial", options: ["Kebebasan individu", "Tanggung jawab sosial", "Ekonomi pasar", "Hubungan luar negeri"] }
+        ],
+        B2: [
+            { script: "פִּתּוּחַ בַּר-קַיָּמָא", translit: "/pi-tu-akh bar ka-ya-ma/", hint: "Istilah pembangunan modern", correct: "Pembangunan berkelanjutan", options: ["Pembangunan berkelanjutan", "Pertumbuhan teknologi", "Reformasi pendidikan", "Keseimbangan alam"] },
+            { script: "חֲשִׁיבָה בִּקּוֹרְתִּית", translit: "/kha-syi-va bi-kor-tit/", hint: "Kemampuan analisis", correct: "Berpikir kritis", options: ["Berpikir kreatif", "Berpikir kritis", "Penelitian lapangan", "Diskusi terbuka"] },
+            { script: "דּוּ-שִׂיחַ בֵּין-תַּרְבּוּתִי", translit: "/du-si-akh bein tar-bu-ti/", hint: "Komunikasi antarperadaban", correct: "Dialog antarbudaya", options: ["Dialog antarbudaya", "Sejarah kuno", "Sastra perbandingan", "Hukum internasional"] },
+            { script: "מֶחְקָר מַדָּעִי", translit: "/mekh-kar ma-da-i/", hint: "Aktivitas universitas & sains", correct: "Penelitian ilmiah", options: ["Teori filsafat", "Penelitian ilmiah", "Pengamatan bintang", "Teknologi informasi"] },
+            { script: "הַגָּעָה לְהַסְכָּמָה", translit: "/ha-ga-a le-has-ka-ma/", hint: "Istilah diplomasi & negosiasi", correct: "Mencapai kesepakatan", options: ["Mencapai kesepakatan", "Mengajukan pertanyaan", "Menyelesaikan laporan", "Membuka sidang"] }
+        ],
+        C1: [
+            { script: "תּוֹלְדוֹת הַצִּיוִילִיזַצְיָה", translit: "/tol-dot ha-tsi-vi-li-zats-ya/", hint: "Kajian sejarah tingkat lanjut", correct: "Sejarah peradaban", options: ["Sejarah peradaban", "Filsafat bahasa", "Geografi politik", "Antropologi budaya"] },
+            { script: "הֲבָנָה מַעֲמִיקָה", translit: "/ha-va-na ma-a-mi-ka/", hint: "Penguasaan konsep intelektual", correct: "Pemahaman yang mendalam", options: ["Penjelasan singkat", "Pemahaman yang mendalam", "Perbedaan mendasar", "Kesimpulan sementara"] },
+            { script: "פִילוֹסוֹפְיָה וְאֶתִיקָה", translit: "/fi-lo-sof-ya ve-e-ti-ka/", hint: "Cabang pemikiran klasik", correct: "Filsafat dan etika", options: ["Logika dan matematika", "Filsafat dan etika", "Sastra dan seni", "Hukum dan politik"] },
+            { script: "חֹפֶשׁ הַמַּחְשָׁבָה", translit: "/kho-fesy ha-makh-sya-va/", hint: "Konsep hak intelektual", correct: "Kebebasan berpikir", options: ["Kebebasan berpikir", "Keadilan sosial", "Ketertiban umum", "Kedaulatan negara"] },
+            { script: "רְאִיַּת הַנּוֹלָד", translit: "/re-i-yat ha-no-lad/", hint: "Idiom klasik tentang kebijaksanaan", correct: "Kemampuan melihat konsekuensi masa depan (visioner)", options: ["Kemampuan melihat konsekuensi masa depan (visioner)", "Mengingat peristiwa masa lalu", "Menilai sesuatu dari luarnya", "Berbicara dengan penuh semangat"] }
+        ],
+        C2: [
+            { script: "אֵיזֶהוּ חָכָם? הַלּוֹמֵד מִכָּל אָדָם", translit: "/ei-ze-hu kha-kham? ha-lo-med mi-kol a-dam/", hint: "Aforisma klasik hikmah Semitik", correct: "Siapakah orang yang bijak? Ia yang belajar dari setiap manusia", options: ["Siapakah orang yang bijak? Ia yang belajar dari setiap manusia", "Diam adalah pagar bagi kebijaksanaan", "Ilmu lebih berharga daripada mutiara", "Kebenaran akan selalu menemukan jalannya"] },
+            { script: "סְיָג לַחָכְמָה שְׁתִיקָה", translit: "/syag la-khokh-ma sy-ti-ka/", hint: "Pepatah klasik tentang menjaga lisan", correct: "Pagar pelindung kebijaksanaan adalah diam (menjaga lisan)", options: ["Pagar pelindung kebijaksanaan adalah diam (menjaga lisan)", "Kata-kata bijak menenangkan jiwa", "Jangan menunda pekerjaan hari ini", "Kesabaran membuahkan hasil manis"] },
+            { script: "לֹא הַמִּדְרָשׁ עִקָּר אֶלָּא הַמַּעֲשֶׂה", translit: "/lo ha-mid-rasy i-kar e-la ha-ma-a-se/", hint: "Ungkapan klasik tentang teori vs amal", correct: "Bukan sekadar teori yang utama, melainkan amal perbuatan nyata", options: ["Bukan sekadar teori yang utama, melainkan amal perbuatan nyata", "Menuntut ilmu adalah kewajiban sepanjang hayat", "Setiap awal pasti memiliki akhir", "Keadilan adalah fondasi dunia"] },
+            { script: "אֱמוֹר מְעַט וַעֲשֵׂה הַרְבֵּה", translit: "/e-mor me-at va-a-se har-be/", hint: "Nasihat etika klasik", correct: "Bicaralah sedikit dan bekerjalah dengan banyak karya", options: ["Bicaralah sedikit dan bekerjalah dengan banyak karya", "Dengarkanlah nasihat orang tua", "Hargailah waktu yang diberikan kepadamu", "Kejujuran adalah mahkota kemuliaan"] },
+            { script: "דַּע מֵאַיִן בָּאתָ וּלְאָן אַתָּה הוֹלֵךְ", translit: "/da me-a-yin ba-ta u-le-an a-ta ho-lekh/", hint: "Refleksi filosofis klasik", correct: "Ketahuilah dari mana engkau berasal dan ke mana engkau akan pergi", options: ["Ketahuilah dari mana engkau berasal dan ke mana engkau akan pergi", "Dunia adalah jembatan menuju keabadian", "Janganlah engkau sombong atas ilmu yang dimiliki", "Kebaikan kecil lebih baik daripada niat besar tanpa aksi"] }
+        ]
+    },
+    zh: {
+        A1: [
+            { script: "你好 (Nǐ hǎo)", translit: "/ni hao/", hint: "Sapaan paling dasar dalam bahasa Mandarin", correct: "Halo / Apa kabar", options: ["Halo / Apa kabar", "Terima kasih", "Selamat tidur", "Nama saya"] },
+            { script: "谢谢 (Xièxie)", translit: "/sye-sye/", hint: "Ungkapan terima kasih", correct: "Terima kasih", options: ["Sama-sama", "Terima kasih", "Maaf", "Tidak apa-apa"] },
+            { script: "书 (Shū)", translit: "/syu/", hint: "Benda yang dibaca saat belajar", correct: "Buku", options: ["Pena", "Buku", "Kertas", "Tas"] },
+            { script: "水 (Shuǐ)", translit: "/syuei/", hint: "Minuman alami yang jernih", correct: "Air", options: ["Teh", "Nasi", "Air", "Api"] },
+            { script: "是 / 不是 (Shì / Bù shì)", translit: "/syi / bu syi/", hint: "Konfirmasi ya dan bukan", correct: "Ya / Bukan", options: ["Ya / Bukan", "Besar / Kecil", "Banyak / Sedikit", "Pagi / Malam"] }
+        ],
+        A2: [
+            { script: "你叫什么名字？(Nǐ jiào shénme míngzi?)", translit: "/ni jiao syen-me ming-zi/", hint: "Menanyakan identitas dasar", correct: "Siapa namamu?", options: ["Siapa namamu?", "Berapa umurmu?", "Kamu tinggal di mana?", "Apa pekerjaanmu?"] },
+            { script: "今天天气很好 (Jīntiān tiānqì hěn hǎo)", translit: "/jin-thian thian-chi hen hao/", hint: "Percakapan tentang cuaca", correct: "Hari ini cuacanya sangat bagus", options: ["Hari ini sangat panas", "Hari ini cuacanya sangat bagus", "Besok akan turun hujan", "Saya suka musim semi"] },
+            { script: "我是学生 (Wǒ shì xuéshēng)", translit: "/wo syi syue-syeng/", hint: "Memperkenalkan diri sebagai pelajar", correct: "Saya adalah seorang pelajar", options: ["Saya adalah seorang dokter", "Saya adalah seorang pelajar", "Saya guru bahasa Mandarin", "Dia teman sekelas saya"] },
+            { script: "请问，图书馆在哪里？", translit: "/ching-wen, thu-syu-guan zai na-li/", hint: "Bertanya arah dengan sopan", correct: "Permisi, di mana perpustakaan?", options: ["Permisi, di mana perpustakaan?", "Jam berapa perpustakaan tutup?", "Apakah buku ini milikmu?", "Bagaimana cara pergi ke bandara?"] },
+            { script: "这个菜很好吃 (Zhège cài hěn hǎochī)", translit: "/zhe-ge chai hen hao-chi/", hint: "Memuji rasa masakan", correct: "Masakan ini sangat enak", options: ["Teh ini sangat harum", "Masakan ini sangat enak", "Harganya terlalu mahal", "Restoran ini sangat besar"] }
+        ],
+        B1: [
+            { script: "知识就是力量 (Zhīshì jiùshì lìliàng)", translit: "/zhi-syi jiu-syi li-liang/", hint: "Ungkapan tentang pentingnya pengetahuan", correct: "Pengetahuan adalah kekuatan", options: ["Waktu adalah uang", "Pengetahuan adalah kekuatan", "Kesehatan adalah harta utama", "Persahabatan butuh kepercayaan"] },
+            { script: "互相尊重 (Hùxiāng zūnzhòng)", translit: "/hu-syiang zun-zhong/", hint: "Nilai etika dalam pergaulan", correct: "Saling menghormati", options: ["Saling membantu", "Saling menghormati", "Bekerja keras", "Berpikir positif"] },
+            { script: "保护环境很重要", translit: "/bao-hu huan-jing hen zhong-yao/", hint: "Topik kepedulian lingkungan", correct: "Melindungi lingkungan sangatlah penting", options: ["Melindungi lingkungan sangatlah penting", "Teknologi mengubah cara belajar", "Ekonomi global terus berkembang", "Olahraga menjaga kesehatan tubuh"] },
+            { script: "文化交流 (Wénhuà jiāoliú)", translit: "/wen-hua jiao-liu/", hint: "Istilah hubungan antarbangsa", correct: "Pertukaran budaya", options: ["Sejarah kuno", "Pertukaran budaya", "Perdagangan bebas", "Pendidikan dasar"] },
+            { script: "承担责任 (Chéngdān zérèn)", translit: "/cheng-dan ze-ren/", hint: "Frasa tentang kedewasaan sikap", correct: "Memikul tanggung jawab", options: ["Menghadapi kesulitan", "Memikul tanggung jawab", "Mencapai kesuksesan", "Mengambil keputusan"] }
+        ],
+        B2: [
+            { script: "可持续发展 (Kě chíxù fāzhǎn)", translit: "/khe chi-syu fa-zhan/", hint: "Istilah pembangunan modern (HSK 5)", correct: "Pembangunan berkelanjutan", options: ["Pembangunan berkelanjutan", "Inovasi teknologi", "Reformasi pendidikan", "Kesejahteraan masyarakat"] },
+            { script: "批判性思维 (Pīpànxìng sīwéi)", translit: "/phi-phan-sying si-wei/", hint: "Keterampilan analisis akademik", correct: "Berpikir kritis", options: ["Berpikir logis", "Berpikir kritis", "Penelitian ilmiah", "Kecerdasan buatan"] },
+            { script: "丝绸之路 (Sīchóu zhī Lù)", translit: "/si-chou zhi lu/", hint: "Jalur sejarah yang menghubungkan Tiongkok & Dunia Islam", correct: "Jalur Sutra", options: ["Tembok Besar", "Jalur Sutra", "Sungai Kuning", "Kota Terlarang"] },
+            { script: "达成共识 (Dáchéng gòngshí)", translit: "/da-cheng gong-syi/", hint: "Istilah diplomasi & musyawarah", correct: "Mencapai konsensus / kesepakatan bersama", options: ["Mencapai konsensus / kesepakatan bersama", "Mengajukan usulan baru", "Menyelesaikan perdebatan", "Memperkuat kerja sama"] },
+            { script: "潜移默化 (Qiányímòhuà)", translit: "/chian-yi-mo-hua/", hint: "Chengyu (idiom) pendidikan karakter", correct: "Pengaruh halus yang meresap secara perlahan", options: ["Perubahan yang terjadi secara tiba-tiba", "Pengaruh halus yang meresap secara perlahan", "Usaha keras yang membuahkan hasil", "Keberanian menghadapi rintangan"] }
+        ],
+        C1: [
+            { script: "文明互鉴 (Wénmíng hùjiàn)", translit: "/wen-ming hu-jian/", hint: "Konsep hubungan antarperadaban (HSK 6)", correct: "Saling belajar antarperadaban", options: ["Saling belajar antarperadaban", "Sejarah dinasti kuno", "Filsafat alam semesta", "Tata kelola pemerintahan"] },
+            { script: "高瞻远瞩 (Gāozhān-yuǎnzhǔ)", translit: "/gao-zhan yuan-zhu/", hint: "Chengyu tentang visi kepemimpinan", correct: "Berpandangan jauh ke depan (visioner)", options: ["Berpandangan jauh ke depan (visioner)", "Berbicara dengan penuh wibawa", "Bekerja dengan sangat teliti", "Menjaga tradisi leluhur"] },
+            { script: "实事求是 (Shíshì-qiúshì)", translit: "/syi-syi chiu-syi/", hint: "Idiom metodologi ilmiah & kebenaran", correct: "Mencari kebenaran berdasarkan fakta nyata", options: ["Mencari kebenaran berdasarkan fakta nyata", "Mengutamakan kepentingan bersama", "Menjaga keseimbangan alam", "Menghormati pendapat para ahli"] },
+            { script: "深思熟虑 (Shēnsī-shúlǜ)", translit: "/syen-si syu-lyu/", hint: "Idiom pengambilan keputusan strategis", correct: "Mempertimbangkan dengan matang dan mendalam", options: ["Bertindak cepat tanpa ragu", "Mempertimbangkan dengan matang dan mendalam", "Menyampaikan gagasan secara terbuka", "Menghadapi masalah dengan tenang"] },
+            { script: "博大精深 (Bódà-jīngshēn)", translit: "/bo-da jing-syen/", hint: "Deskripsi keluasan ilmu & budaya", correct: "Luas dan sangat mendalam (tentang ilmu/budaya)", options: ["Luas dan sangat mendalam (tentang ilmu/budaya)", "Sederhana namun bermakna", "Kuno namun tetap relevan", "Tegas dan penuh keadilan"] }
+        ],
+        C2: [
+            { script: "千里之行，始于足下", translit: "/chian-li zhi sying, syi yu zu syia/", hint: "Pepatah klasik Laozi (Tao Te Ching)", correct: "Perjalanan seribu mil dimulai dari satu langkah pertama", options: ["Perjalanan seribu mil dimulai dari satu langkah pertama", "Air yang menetes terus-menerus melubangi batu", "Langit dan bumi menjadi saksi kebenaran", "Orang bijak tidak pernah menyombongkan dirinya"] },
+            { script: "学而不思则罔，思而不学则殆", translit: "/syue er bu si ze wang, si er bu syue ze dai/", hint: "Aforisma klasik Konfusius (Lunyu)", correct: "Belajar tanpa berpikir itu sia-sia, berpikir tanpa belajar itu berbahaya", options: ["Belajar tanpa berpikir itu sia-sia, berpikir tanpa belajar itu berbahaya", "Membaca sepuluh ribu buku dan menempuh sepuluh ribu mil", "Guru membuka pintu, tetapi murid harus masuk sendiri", "Kebaikan akan dibalas dengan kebaikan"] },
+            { script: "己所不欲，勿施于人", translit: "/ji suo bu yu, wu syi yu ren/", hint: "Kaidah emas etika universal Tiongkok klasik", correct: "Apa yang tidak engkau inginkan menimpa dirimu, jangan lakukan kepada orang lain", options: ["Apa yang tidak engkau inginkan menimpa dirimu, jangan lakukan kepada orang lain", "Hormati orang yang lebih tua dan sayangi yang lebih muda", "Kesetiaan dan kejujuran adalah dasar persahabatan", "Kesabaran dalam sesaat menghindarkan penyesalan seratus hari"] },
+            { script: "海纳百川，有容乃大", translit: "/hai na bai chuan, you rong nai da/", hint: "Kaligrafi klasik Lin Zexu tentang kelapangan dada", correct: "Samudra menampung ratusan sungai; keluasan hati melahirkan kebesaran", options: ["Samudra menampung ratusan sungai; keluasan hati melahirkan kebesaran", "Gunung tinggi menjulang menembus awan", "Angin kencang menguji kekuatan rumput", "Bulan purnama menerangi malam yang gelap"] },
+            { script: "天行健，君子以自强不息", translit: "/thian sying jian, jun-zi yi zi-chiang bu syi/", hint: "Kutipan klasik I Ching (Kitab Perubahan)", correct: "Semesta bergerak penuh daya; insan mulia senantiasa menguatkan diri tanpa henti", options: ["Semesta bergerak penuh daya; insan mulia senantiasa menguatkan diri tanpa henti", "Ketenangan air mencerminkan kejernihan langit", "Setiap musibah menyimpan benih keberuntungan", "Kebijaksanaan sejati lahir dari pengalaman panjang"] }
+        ]
+    }
 };
 
 let langActiveCode = 'tr';
+let langActiveLevel = 'A1';
 let langQuestionIndex = 0;
 let langHearts = 3;
 let langTotalXP = parseInt(localStorage.getItem('luqman_lang_xp') || '0', 10);
+let langCompletedLevels = JSON.parse(localStorage.getItem('luqman_lang_completed') || '{}');
 let langAnsweredCurrent = false;
+
+function perbaruiStreakHarian() {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const lastDate = localStorage.getItem('luqman_lang_last_date');
+    let streak = parseInt(localStorage.getItem('luqman_lang_streak') || '1', 10);
+
+    if (lastDate && lastDate !== todayStr) {
+        const diffDays = Math.round((new Date(todayStr) - new Date(lastDate)) / 86400000);
+        if (diffDays === 1) {
+            streak += 1;
+        } else if (diffDays > 1) {
+            streak = 1;
+        }
+    }
+    localStorage.setItem('luqman_lang_last_date', todayStr);
+    localStorage.setItem('luqman_lang_streak', String(streak));
+
+    const streakEl = document.getElementById('lang-streak-count');
+    if (streakEl) streakEl.textContent = streak;
+}
 
 function bukaLanguageApp() {
     sembunyikanSemuaHalaman();
     document.getElementById('language-page').classList.remove('hidden-page');
     window.scrollTo(0, 0);
 
+    perbaruiStreakHarian();
     document.getElementById('lang-xp-count').textContent = langTotalXP;
-    const firstBtn = document.querySelector('#target-lang-tabs .target-lang-btn');
-    pilihBahasaBelajar('tr', firstBtn);
+
+    const firstLangBtn = document.querySelector('#target-lang-tabs .target-lang-btn');
+    pilihBahasaBelajar('tr', firstLangBtn);
 }
 
 function tutupLanguageApp() {
     bukaTabUtama('projects');
 }
 
+function gantiModeAlLisan(mode) {
+    const quizView = document.getElementById('al-lisan-quiz-view');
+    const dictView = document.getElementById('al-lisan-dict-view');
+    const btnQuiz = document.getElementById('btn-mode-quiz');
+    const btnDict = document.getElementById('btn-mode-dict');
+
+    if (mode === 'dict') {
+        quizView.classList.add('hidden');
+        dictView.classList.remove('hidden');
+        btnQuiz.classList.remove('active');
+        btnDict.classList.add('active');
+        renderKamusBahasa();
+    } else {
+        dictView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        btnDict.classList.remove('active');
+        btnQuiz.classList.add('active');
+    }
+}
+
 function pilihBahasaBelajar(kode, btnEl) {
     langActiveCode = kode;
     document.querySelectorAll('#target-lang-tabs .target-lang-btn').forEach(b => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
+
+    perbaruiBadgeLevelSelesai();
     mulaiUlangPelajaran();
+    renderKamusBahasa();
+}
+
+function pilihLevelCEFR(level, btnEl) {
+    langActiveLevel = level;
+    document.querySelectorAll('#cefr-level-bar .cefr-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    mulaiUlangPelajaran();
+}
+
+function perbaruiBadgeLevelSelesai() {
+    document.querySelectorAll('#cefr-level-bar .cefr-btn').forEach(btn => {
+        const lvl = btn.getAttribute('data-level');
+        const key = `${langActiveCode}_${lvl}`;
+        if (langCompletedLevels[key]) {
+            btn.classList.add('completed');
+        } else {
+            btn.classList.remove('completed');
+        }
+    });
 }
 
 function mulaiUlangPelajaran() {
@@ -1696,14 +1919,17 @@ function perbaruiHeaderBelajar() {
     const heartsStr = langHearts > 0 ? '❤️'.repeat(langHearts) : '💔';
     document.getElementById('lang-hearts-display').textContent = heartsStr;
 
-    const totalSoal = BANK_SOAL_BAHASA[langActiveCode].length;
-    const persen = Math.round((langQuestionIndex / totalSoal) * 100);
+    const daftarSoal = BANK_SOAL_BAHASA[langActiveCode][langActiveLevel] || [];
+    const totalSoal = daftarSoal.length;
+    const persen = totalSoal > 0 ? Math.round((langQuestionIndex / totalSoal) * 100) : 0;
+
     document.getElementById('lesson-progress-fill').style.width = persen + '%';
     document.getElementById('lesson-step-label').textContent = `Soal ${Math.min(langQuestionIndex + 1, totalSoal)} / ${totalSoal}`;
+    document.getElementById('lesson-mode-badge').textContent = `LEVEL ${langActiveLevel} • KOSAKATA & KUIS`;
 }
 
 function renderSoalBahasa() {
-    const daftarSoal = BANK_SOAL_BAHASA[langActiveCode];
+    const daftarSoal = BANK_SOAL_BAHASA[langActiveCode][langActiveLevel] || [];
     const soal = daftarSoal[langQuestionIndex];
     if (!soal) return;
 
@@ -1725,11 +1951,28 @@ function renderSoalBahasa() {
     });
 }
 
+function ucapkanTeksAsing(teksAsli) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    // Ambil teks utama sebelum tanda kurung transliterasi jika ada
+    const bersih = teksAsli.split('(')[0].trim();
+    const utterance = new SpeechSynthesisUtterance(bersih);
+    utterance.lang = KODE_SUARA_TTS[langActiveCode] || 'en-US';
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+}
+
+function ucapkanKataAktif() {
+    const daftarSoal = BANK_SOAL_BAHASA[langActiveCode][langActiveLevel] || [];
+    const soal = daftarSoal[langQuestionIndex];
+    if (soal) ucapkanTeksAsing(soal.script);
+}
+
 function cekJawabanBahasa(pilihanUser, btnTerklik) {
     if (langAnsweredCurrent) return;
     langAnsweredCurrent = true;
 
-    const soal = BANK_SOAL_BAHASA[langActiveCode][langQuestionIndex];
+    const soal = BANK_SOAL_BAHASA[langActiveCode][langActiveLevel][langQuestionIndex];
     const benar = pilihanUser === soal.correct;
     const semuaTombol = document.querySelectorAll('#quiz-options-grid .quiz-opt-btn');
 
@@ -1746,11 +1989,13 @@ function cekJawabanBahasa(pilihanUser, btnTerklik) {
     banner.classList.remove('hidden', 'fb-success', 'fb-error');
 
     if (benar) {
-        langTotalXP += 10;
+        const bonusLevel = (URUTAN_LEVEL_CEFR.indexOf(langActiveLevel) + 1) * 5;
+        const poinDidapat = 10 + bonusLevel;
+        langTotalXP += poinDidapat;
         localStorage.setItem('luqman_lang_xp', String(langTotalXP));
         banner.classList.add('fb-success');
         fbTitle.textContent = "Mumtaz! Jawaban Benar 🎉";
-        fbDetail.textContent = "+10 XP ditambahkan ke catatan belajarmu.";
+        fbDetail.textContent = `+${poinDidapat} XP (Bonus Level ${langActiveLevel}) ditambahkan!`;
     } else {
         btnTerklik.classList.add('opt-wrong');
         langHearts = Math.max(0, langHearts - 1);
@@ -1763,7 +2008,8 @@ function cekJawabanBahasa(pilihanUser, btnTerklik) {
 }
 
 function soalBerikutnya() {
-    const totalSoal = BANK_SOAL_BAHASA[langActiveCode].length;
+    const daftarSoal = BANK_SOAL_BAHASA[langActiveCode][langActiveLevel] || [];
+    const totalSoal = daftarSoal.length;
 
     if (langHearts <= 0) {
         tampilkanRingkasanBelajar(false);
@@ -1773,6 +2019,9 @@ function soalBerikutnya() {
     langQuestionIndex++;
     if (langQuestionIndex >= totalSoal) {
         document.getElementById('lesson-progress-fill').style.width = '100%';
+        langCompletedLevels[`${langActiveCode}_${langActiveLevel}`] = true;
+        localStorage.setItem('luqman_lang_completed', JSON.stringify(langCompletedLevels));
+        perbaruiBadgeLevelSelesai();
         tampilkanRingkasanBelajar(true);
     } else {
         perbaruiHeaderBelajar();
@@ -1785,16 +2034,89 @@ function tampilkanRingkasanBelajar(sukses) {
     const summary = document.getElementById('lesson-summary-card');
     summary.classList.remove('hidden');
 
+    const btnNextLvl = document.getElementById('btn-next-level');
+    const idxSekarang = URUTAN_LEVEL_CEFR.indexOf(langActiveLevel);
+
     document.getElementById('summary-total-xp').textContent = langTotalXP;
     if (sukses) {
         document.getElementById('summary-icon').textContent = "🏆";
-        document.getElementById('summary-title').textContent = "Pelajaran Selesai!";
-        document.getElementById('summary-desc').textContent = "Alhamdulillah! Kamu telah menuntaskan seluruh kosakata pada sesi ini.";
+        document.getElementById('summary-title').textContent = `Level ${langActiveLevel} Selesai!`;
+        document.getElementById('summary-desc').textContent = `Alhamdulillah! Kamu telah menuntaskan materi tingkat ${langActiveLevel}.`;
+        if (idxSekarang < URUTAN_LEVEL_CEFR.length - 1) {
+            btnNextLvl.classList.remove('hidden');
+            btnNextLvl.textContent = `Lanjut ke Level ${URUTAN_LEVEL_CEFR[idxSekarang + 1]} →`;
+        } else {
+            btnNextLvl.classList.add('hidden');
+        }
     } else {
         document.getElementById('summary-icon').textContent = "💔";
         document.getElementById('summary-title').textContent = "Nyawa Habis!";
         document.getElementById('summary-desc').textContent = "Jangan menyerah menuntut ilmu. Coba ulangi lagi pelajaran ini!";
+        btnNextLvl.classList.add('hidden');
     }
+}
+
+function lanjutKeLevelBerikutnya() {
+    const idxSekarang = URUTAN_LEVEL_CEFR.indexOf(langActiveLevel);
+    if (idxSekarang < URUTAN_LEVEL_CEFR.length - 1) {
+        const nextLevel = URUTAN_LEVEL_CEFR[idxSekarang + 1];
+        const nextBtn = document.querySelector(`#cefr-level-bar .cefr-btn[data-level="${nextLevel}"]`);
+        pilihLevelCEFR(nextLevel, nextBtn);
+    }
+}
+
+// --- FITUR KAMUS KOSAKATA DIGITAL (A1 - C2) ---
+function renderKamusBahasa() {
+    const grid = document.getElementById('dict-entries-grid');
+    const statsEl = document.getElementById('dict-stats-info');
+    if (!grid) return;
+
+    const kataKunci = (document.getElementById('dict-search-input')?.value || '').toLowerCase().trim();
+    const filterLevel = document.getElementById('dict-level-filter')?.value || 'ALL';
+
+    const bahasaData = BANK_SOAL_BAHASA[langActiveCode] || {};
+    let hasilEntri = [];
+
+    URUTAN_LEVEL_CEFR.forEach(lvl => {
+        if (filterLevel !== 'ALL' && filterLevel !== lvl) return;
+        const list = bahasaData[lvl] || [];
+        list.forEach(item => {
+            const cocok = !kataKunci ||
+                item.script.toLowerCase().includes(kataKunci) ||
+                item.translit.toLowerCase().includes(kataKunci) ||
+                item.correct.toLowerCase().includes(kataKunci) ||
+                item.hint.toLowerCase().includes(kataKunci);
+            if (cocok) {
+                hasilEntri.push({ level: lvl, ...item });
+            }
+        });
+    });
+
+    if (statsEl) {
+        statsEl.textContent = `Menampilkan ${hasilEntri.length} entri kosakata`;
+    }
+
+    grid.innerHTML = '';
+    if (hasilEntri.length === 0) {
+        grid.innerHTML = `<div class="dict-card"><p style="color:#94a3b8;">Tidak ada kosakata yang cocok dengan pencarianmu.</p></div>`;
+        return;
+    }
+
+    hasilEntri.forEach(entri => {
+        const card = document.createElement('div');
+        card.className = 'dict-card';
+        card.innerHTML = `
+            <div class="dict-card-left">
+                <span class="dict-level-tag">Level ${escapeHTML(entri.level)}</span>
+                <div class="dict-foreign-word">${escapeHTML(entri.script)}</div>
+                <div class="dict-translit">${escapeHTML(entri.translit)}</div>
+                <div class="dict-meaning">${escapeHTML(entri.correct)}</div>
+                <div class="dict-note">💡 ${escapeHTML(entri.hint)}</div>
+            </div>
+            <button type="button" class="btn-speak-word" title="Dengarkan Pelafalan" onclick="ucapkanTeksAsing('${escapeHTML(entri.script).replace(/'/g, "\\'")}')">🔊</button>
+        `;
+        grid.appendChild(card);
+    });
 }
 
 
