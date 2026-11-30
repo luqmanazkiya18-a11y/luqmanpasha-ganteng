@@ -130,7 +130,6 @@ body {
     margin-bottom: 12px;
 }
 
-/* History Timeline Loader & Panggung Karakter Tokoh */
 .history-loader-box {
     background: rgba(2, 24, 18, 0.88);
     border: 1.5px solid rgba(212, 175, 55, 0.45);
@@ -349,7 +348,7 @@ body {
 }
 
 /* =================================================================
-   2. NAVIGASI UTAMA & TAB SWITCHER
+   2. NAVIGASI UTAMA, TAB SWITCHER & AUTO-TRANSLATE
    ================================================================= */
 nav {
     position: sticky;
@@ -363,13 +362,13 @@ nav {
 
 .container-nav {
     width: 92%;
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
 }
 
 .logo-wrapper {
@@ -397,7 +396,7 @@ nav {
 .nav-links {
     list-style: none;
     display: flex;
-    gap: 8px;
+    gap: 6px;
     background: rgba(6, 78, 59, 0.45);
     padding: 5px;
     border-radius: 999px;
@@ -407,9 +406,9 @@ nav {
 .nav-links a {
     text-decoration: none;
     color: var(--text-muted);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 600;
-    padding: 8px 18px;
+    padding: 8px 16px;
     border-radius: 999px;
     transition: all 0.25s ease;
     display: block;
@@ -423,6 +422,32 @@ nav {
     background: linear-gradient(135deg, #d4af37, #eab308);
     color: #021c15;
     box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
+}
+
+.lang-switcher-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(6, 78, 59, 0.75);
+    border: 1px solid var(--border-gold);
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.lang-switcher-box select {
+    background: transparent;
+    color: var(--gold-soft);
+    border: none;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+}
+
+.lang-switcher-box select option {
+    background: #021c15;
+    color: #fff;
 }
 
 .jam-container {
@@ -461,6 +486,22 @@ nav {
 @keyframes tabFadeIn {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* RTL Support untuk Bahasa Arab & Persia */
+html[dir="rtl"] body {
+    font-family: 'Amiri', 'Poppins', sans-serif;
+}
+
+html[dir="rtl"] .quote-pasal li,
+html[dir="rtl"] .contact-item {
+    border-left: none;
+    border-right: 4px solid var(--gold-primary);
+    text-align: right;
+}
+
+html[dir="rtl"] .contact-details {
+    text-align: right;
 }
 
 /* =================================================================
@@ -982,7 +1023,7 @@ footer {
 }
 
 /* =================================================================
-   5. KALKULATOR, ARTIKEL, GAME, KIBLAT, & MAPCHART
+   5. KALKULATOR, ARTIKEL, GAME, KIBLAT, & MAPCHART PROVINSI
    ================================================================= */
 .calc-wrapper {
     min-height: 100vh;
@@ -1310,13 +1351,15 @@ footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-bottom: 12px;
 }
 
 .mapchart-layout {
     flex: 1;
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 290px 1fr;
     gap: 16px;
     min-height: 0;
 }
@@ -1329,12 +1372,30 @@ footer {
     display: flex;
     flex-direction: column;
     gap: 14px;
+    overflow-y: auto;
+}
+
+.mapchart-sidebar select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #334155;
+}
+
+.color-picker-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
 }
 
 .mapchart-viewport {
     border: 1.5px solid var(--border-gold);
     border-radius: 12px;
     overflow: hidden;
+    min-height: 360px;
 }
 
 /* =================================================================
@@ -2041,7 +2102,6 @@ footer {
     line-height: 1.55;
 }
 
-/* Golden Scroll Generator */
 .golden-scroll-section {
     background: linear-gradient(145deg, rgba(69, 26, 3, 0.55), rgba(15, 23, 42, 0.95));
     border: 1.5px solid #d97706;
@@ -2107,7 +2167,6 @@ footer {
     font-weight: 600;
 }
 
-/* Notifikasi Toast Easter Egg */
 .easter-toast {
     position: fixed;
     bottom: 24px;
@@ -2123,6 +2182,261 @@ footer {
     z-index: 10001;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     animation: fadeSlideUp 0.3s ease;
+}
+
+/* =================================================================
+   8. APLIKASI BELAJAR BAHASA ALA DUOLINGO (AL-LISAN ACADEMY)
+   ================================================================= */
+.lang-app-theme {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #064e3b 0%, #021c15 70%);
+    padding: 24px 16px;
+}
+
+.lang-app-container {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.lang-app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.lang-app-brand {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+}
+
+.lang-app-brand span {
+    color: #4ade80;
+}
+
+.lang-stats-bar {
+    display: flex;
+    gap: 10px;
+}
+
+.stat-pill {
+    background: rgba(2, 28, 21, 0.9);
+    border: 1px solid var(--border-gold);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.xp-pill {
+    color: #facc15;
+}
+
+.target-lang-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.target-lang-btn {
+    background: rgba(6, 78, 59, 0.55);
+    color: #e2e8f0;
+    border: 1.5px solid rgba(212, 175, 55, 0.3);
+    padding: 10px 8px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.target-lang-btn:hover {
+    border-color: #4ade80;
+}
+
+.target-lang-btn.active {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #021c15;
+    border-color: #86efac;
+    box-shadow: 0 6px 16px rgba(34, 197, 94, 0.35);
+}
+
+.lesson-progress-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.lesson-progress-track {
+    flex: 1;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.lesson-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #facc15);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+.lesson-step-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gold-soft);
+}
+
+.lesson-stage-card, .lesson-summary-card {
+    background: rgba(4, 47, 36, 0.92);
+    border: 1.5px solid var(--gold-primary);
+    border-radius: 22px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    text-align: center;
+}
+
+.lesson-mode-badge {
+    display: inline-block;
+    background: rgba(74, 222, 128, 0.16);
+    color: #4ade80;
+    border: 1px solid #4ade80;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+}
+
+.lesson-prompt {
+    font-size: 1.2rem;
+    color: #fff;
+    margin-bottom: 18px;
+}
+
+.foreign-word-box {
+    background: rgba(2, 28, 21, 0.88);
+    border: 1px dashed rgba(212, 175, 55, 0.5);
+    border-radius: 16px;
+    padding: 22px 16px;
+    margin-bottom: 22px;
+}
+
+.foreign-script {
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #fde68a;
+    margin-bottom: 4px;
+    line-height: 1.4;
+}
+
+.foreign-translit {
+    font-size: 0.95rem;
+    color: #6ee7b7;
+    font-style: italic;
+    margin-bottom: 6px;
+}
+
+.foreign-hint {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.quiz-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.quiz-opt-btn {
+    background: rgba(2, 28, 21, 0.85);
+    color: #f8fafc;
+    border: 2px solid rgba(212, 175, 55, 0.35);
+    border-bottom-width: 4px;
+    padding: 15px 14px;
+    border-radius: 14px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.quiz-opt-btn:hover:not(:disabled) {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: var(--gold-bright);
+    transform: translateY(-2px);
+}
+
+.quiz-opt-btn.opt-correct {
+    background: rgba(22, 163, 74, 0.35);
+    border-color: #4ade80;
+    color: #bbf7d0;
+}
+
+.quiz-opt-btn.opt-wrong {
+    background: rgba(220, 38, 38, 0.35);
+    border-color: #f87171;
+    color: #fecaca;
+}
+
+.lesson-feedback-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    margin-top: 14px;
+    text-align: left;
+    animation: fadeSlideUp 0.25s ease;
+}
+
+.lesson-feedback-banner.fb-success {
+    background: rgba(20, 83, 45, 0.95);
+    border: 1.5px solid #4ade80;
+    color: #dcfce7;
+}
+
+.lesson-feedback-banner.fb-error {
+    background: rgba(127, 29, 29, 0.95);
+    border: 1.5px solid #f87171;
+    color: #fee2e2;
+}
+
+.btn-next-question {
+    background: #facc15;
+    color: #021c15;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.summary-icon {
+    font-size: 3.5rem;
+    margin-bottom: 10px;
+}
+
+.summary-xp-box {
+    display: inline-block;
+    background: rgba(250, 204, 21, 0.16);
+    border: 1px solid #facc15;
+    color: #fef08a;
+    padding: 8px 20px;
+    border-radius: 999px;
+    margin: 16px 0 22px;
+    font-size: 1rem;
 }
 
 @media (max-width: 860px) {
@@ -2165,5 +2479,14 @@ footer {
     }
     .btn-toggle-history span, .btn-back-chat span {
         display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .target-lang-tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .quiz-options-grid {
+        grid-template-columns: 1fr;
     }
 }
